@@ -8,25 +8,25 @@ export const CATEGORY_CONFIG: Record<
     label: "Thể thao",
     emoji: "⚽",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    bannerGradient: "from-emerald-600 to-teal-500"
+    bannerGradient: "bg-emerald-600 from-emerald-600 to-teal-500"
   },
   ARTS: {
     label: "Văn nghệ - Mỹ thuật",
     emoji: "🎨",
     badgeClass: "bg-pink-50 text-pink-700 border-pink-200",
-    bannerGradient: "from-pink-600 to-rose-500"
+    bannerGradient: "bg-pink-600 from-pink-600 to-rose-500"
   },
   STEM: {
     label: "Học thuật - STEM",
     emoji: "🔬",
     badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-    bannerGradient: "from-blue-600 to-indigo-600"
+    bannerGradient: "bg-blue-600 from-blue-600 to-indigo-600"
   },
   VOLUNTEER: {
     label: "Tình nguyện - Đội",
     emoji: "🌱",
     badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-    bannerGradient: "from-amber-500 to-orange-500"
+    bannerGradient: "bg-amber-600 from-amber-600 to-orange-500"
   }
 };
 
