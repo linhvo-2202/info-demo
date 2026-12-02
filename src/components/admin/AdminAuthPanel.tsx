@@ -135,11 +135,10 @@ export default function AdminAuthPanel() {
               setMode("LOGIN");
               setError(null);
             }}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${
-              mode === "LOGIN"
+            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${mode === "LOGIN"
                 ? "border-violet-600 bg-white text-violet-700"
                 : "border-transparent text-slate-500"
-            }`}
+              }`}
           >
             <KeyRound className="h-4 w-4" /> Đăng nhập
           </button>
@@ -149,11 +148,10 @@ export default function AdminAuthPanel() {
               setMode("ACTIVATE");
               setError(null);
             }}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${
-              mode === "ACTIVATE"
+            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${mode === "ACTIVATE"
                 ? "border-violet-600 bg-white text-violet-700"
                 : "border-transparent text-slate-500"
-            }`}
+              }`}
           >
             <MailCheck className="h-4 w-4" />
             {isFirstSetup ? "Khởi tạo Super Admin" : "Kích hoạt Email được cấp"}
