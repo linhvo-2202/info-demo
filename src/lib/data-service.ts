@@ -553,7 +553,7 @@ export async function registerTeacherAccount(params: {
       }
     } catch (innerErr) {
       // Dọn dẹp tài khoản Auth nếu bị Firestore Rules chặn
-      await deleteUser(cred.user).catch(() => {});
+      await deleteUser(cred.user).catch(() => { });
       throw innerErr;
     }
 
@@ -833,9 +833,9 @@ export async function fetchPrivateContactsForEvent(
     teacher.role === "SUPER_ADMIN"
       ? [where("eventId", "==", event.id)]
       : [
-          where("eventId", "==", event.id),
-          where("ownerId", "==", teacher.uid)
-        ];
+        where("eventId", "==", event.id),
+        where("ownerId", "==", teacher.uid)
+      ];
 
   const snap = await getDocs(
     query(collection(db, "registration_contacts"), ...constraints)
@@ -1341,16 +1341,16 @@ export async function seedSampleEvents(
     batch.set(doc(db, "events", ev.id), ev);
   }
   for (const r of seeded.registrations) {
-    const { pin, contactPhone, ...pub } = r;
-    batch.set(doc(db, "registrations", r.id), pub);
-    batch.set(doc(db, "registration_contacts", r.id), {
+    const { id: regId, pin, contactPhone, ...pub } = r;
+    batch.set(doc(db, "registrations", regId), pub);
+    batch.set(doc(db, "registration_contacts", regId), {
       eventId: r.eventId,
       ownerId: r.ownerId,
       contactPhone: contactPhone || "",
       createdAt: r.createdAt
     });
-    batch.set(doc(db, "registration_pins", `${r.id}_${pin}`), {
-      regId: r.id,
+    batch.set(doc(db, "registration_pins", `${regId}_${pin}`), {
+      regId,
       createdAt: r.createdAt
     });
   }

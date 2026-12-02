@@ -83,11 +83,13 @@ service cloud.firestore {
     // 5. Đơn đăng ký công khai (KHÔNG chứa SĐT và mã PIN)
     match /registrations/{regId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly([
-        'eventId', 'ownerId', 'studentName', 'normalizedName',
-        'grade', 'className', 'teamName', 'teamMembers',
-        'note', 'status', 'attended', 'createdAt'
-      ]) && (request.resource.data.status == 'CONFIRMED' || request.resource.data.status == 'WAITLIST');
+      allow create: if isSuperAdmin() || (
+        request.resource.data.keys().hasOnly([
+          'eventId', 'ownerId', 'studentName', 'normalizedName',
+          'grade', 'className', 'teamName', 'teamMembers',
+          'note', 'status', 'attended', 'createdAt'
+        ]) && (request.resource.data.status == 'CONFIRMED' || request.resource.data.status == 'WAITLIST')
+      );
 
       allow update: if isSuperAdmin()
         || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid)
