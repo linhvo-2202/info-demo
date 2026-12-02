@@ -21,6 +21,15 @@ export interface TeacherProfile {
   createdAt: number;
 }
 
+export interface AllowedTeacherEmail {
+  email: string; // khóa chính viết thường (VD: maihuong@gmail.com)
+  fullName: string;
+  department: string;
+  role: TeacherRole;
+  addedBy: string;
+  createdAt: number;
+}
+
 export interface AwardResult {
   id: string;
   rank: 1 | 2 | 3 | 4;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { School, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { ArrowLeft, School, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import {
   subscribeAuthTeacher,
@@ -36,7 +36,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm transition group-hover:scale-105">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm transition group-hover:scale-105">
             <School className="h-5 w-5" />
           </div>
           <div>
@@ -49,7 +49,7 @@ export default function Navbar() {
               {isFirebaseConfigured ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Firebase Real-time
+                  Trực tuyến Real-time
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
@@ -61,39 +61,46 @@ export default function Navbar() {
           </div>
         </Link>
 
+        {/* Chỉ hiện nút Quản trị khi Thầy/Cô ĐÃ ĐĂNG NHẬP sẵn trên trình duyệt này.
+            Học sinh / Phụ huynh vào web sẽ không nhìn thấy nút Cổng Thầy Cô. */}
         <nav className="flex items-center gap-2">
-          <Link
-            href="/"
-            className={`rounded-full px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
-              !isAdminRoute
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            🎒 Bảng tin Học sinh
-          </Link>
-
-          <Link
-            href="/admin"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
-              isAdminRoute
-                ? "bg-violet-600 text-white shadow-sm"
-                : "bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100"
-            }`}
-          >
-            {teacher ? (
-              <>
+          {teacher ? (
+            <>
+              <Link
+                href="/"
+                className={`rounded-full px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                  !isAdminRoute
+                    ? "bg-blue-600 text-white shadow-sm"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                🎒 Bảng tin Học sinh
+              </Link>
+              <Link
+                href="/admin"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                  isAdminRoute
+                    ? "bg-violet-600 text-white shadow-sm"
+                    : "bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100"
+                }`}
+              >
                 {teacher.role === "SUPER_ADMIN" ? (
                   <ShieldCheck className="h-4 w-4" />
                 ) : (
                   <UserCheck className="h-4 w-4" />
                 )}
-                <span className="max-w-[140px] truncate">{teacher.fullName}</span>
-              </>
-            ) : (
-              <span>👩‍🏫 Cổng Thầy Cô</span>
-            )}
-          </Link>
+                <span className="max-w-[150px] truncate">{teacher.fullName}</span>
+              </Link>
+            </>
+          ) : isAdminRoute ? (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Về trang Học sinh
+            </Link>
+          ) : null}
         </nav>
       </div>
     </header>

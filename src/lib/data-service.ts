@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut
@@ -25,6 +26,7 @@ import {
 } from "./seed-data";
 import { formatProperName, normalizeStudentName } from "./utils";
 import type {
+  AllowedTeacherEmail,
   AwardResult,
   CreateEventInput,
   CreateRegistrationInput,
@@ -45,6 +47,7 @@ const CHANNEL_NAME = "thcs_nextjs_realtime_channel";
 
 interface LocalStoreShape {
   settings: SchoolSettings;
+  allowedEmails?: AllowedTeacherEmail[];
   teachers: TeacherProfile[];
   events: SchoolEvent[];
   registrations: (RegistrationRecord & { pin: string; contactPhone: string })[];
@@ -270,9 +273,9 @@ export async function signInTeacher(
     const found = store.teachers.find(
       (t) => t.email.toLowerCase() === email.trim().toLowerCase()
     );
-    if (!found) {
+    if (!found || !found.active) {
       throw new Error(
-        "Không tìm thấy email giáo viên trong dữ liệu mẫu. Hãy bấm nút Đăng nhập nhanh bên dưới hoặc Đăng ký tài khoản mới!"
+        "⛔ Email này không nằm trong danh sách Giáo viên hoạt động của nhà trường!"
       );
     }
     window.localStorage.setItem(LOCAL_AUTH_KEY, found.uid);
@@ -285,12 +288,114 @@ export async function signInTeacher(
     const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
     const snap = await getDoc(doc(db, "teachers", cred.user.uid));
     if (!snap.exists()) {
-      throw new Error("Hồ sơ giáo viên chưa được khởi tạo.");
+      await signOut(auth);
+      throw new Error(
+        "⛔ Tài khoản này không thuộc Danh sách Giáo viên của nhà trường!"
+      );
     }
-    return snap.data() as TeacherProfile;
+    const profile = snap.data() as TeacherProfile;
+    if (!profile.active) {
+      await signOut(auth);
+      throw new Error(
+        "⛔ Tài khoản giáo viên này hiện đang tạm khóa. Vui lòng liên hệ Quản trị viên nhà trường."
+      );
+    }
+    return profile;
   } catch (err) {
     throw translateFirebaseError(err);
   }
+}
+
+export async function checkIsFirstTimeSetup(): Promise<boolean> {
+  if (!isFirebaseConfigured || !db) {
+    return readLocalStore().teachers.length === 0;
+  }
+  try {
+    const snap = await getDoc(doc(db, "settings", "school"));
+    return !snap.exists();
+  } catch {
+    return false;
+  }
+}
+
+export async function lookupAllowedEmail(
+  email: string
+): Promise<AllowedTeacherEmail | null> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail) return null;
+
+  if (!isFirebaseConfigured || !db) {
+    const list = readLocalStore().allowedEmails || [];
+    return list.find((x) => x.email.toLowerCase() === cleanEmail) || null;
+  }
+
+  const snap = await getDoc(doc(db, "allowed_teachers", cleanEmail));
+  if (!snap.exists()) return null;
+  return snap.data() as AllowedTeacherEmail;
+}
+
+export function subscribeAllowedTeacherEmails(
+  callback: (list: AllowedTeacherEmail[]) => void
+): () => void {
+  if (!isFirebaseConfigured || !db) {
+    return subscribeLocal(() => {
+      const list = [...(readLocalStore().allowedEmails || [])].sort(
+        (a, b) => b.createdAt - a.createdAt
+      );
+      callback(list);
+    });
+  }
+
+  return onSnapshot(
+    collection(db, "allowed_teachers"),
+    (snap) => {
+      const list = snap.docs
+        .map((d) => d.data() as AllowedTeacherEmail)
+        .sort((a, b) => b.createdAt - a.createdAt);
+      callback(list);
+    },
+    () => callback([])
+  );
+}
+
+export async function addAllowedTeacherEmail(
+  entry: Omit<AllowedTeacherEmail, "createdAt">
+): Promise<void> {
+  const cleanEmail = entry.email.trim().toLowerCase();
+  const payload: AllowedTeacherEmail = {
+    email: cleanEmail,
+    fullName: formatProperName(entry.fullName),
+    department: entry.department.trim() || "Giáo viên bộ môn",
+    role: entry.role,
+    addedBy: entry.addedBy,
+    createdAt: Date.now()
+  };
+
+  if (!isFirebaseConfigured || !db) {
+    const store = readLocalStore();
+    const list = (store.allowedEmails || []).filter(
+      (x) => x.email !== cleanEmail
+    );
+    list.unshift(payload);
+    store.allowedEmails = list;
+    writeLocalStore(store);
+    return;
+  }
+
+  await setDoc(doc(db, "allowed_teachers", cleanEmail), payload);
+}
+
+export async function removeAllowedTeacherEmail(email: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!isFirebaseConfigured || !db) {
+    const store = readLocalStore();
+    store.allowedEmails = (store.allowedEmails || []).filter(
+      (x) => x.email !== cleanEmail
+    );
+    writeLocalStore(store);
+    return;
+  }
+  await deleteDoc(doc(db, "allowed_teachers", cleanEmail));
 }
 
 export async function registerTeacherAccount(params: {
@@ -300,22 +405,28 @@ export async function registerTeacherAccount(params: {
   department: string;
 }): Promise<TeacherProfile> {
   const cleanEmail = params.email.trim().toLowerCase();
-  const cleanName = formatProperName(params.fullName);
-  const cleanDept = params.department.trim() || "Giáo viên phụ trách";
 
   if (!isFirebaseConfigured || !auth || !db) {
     const store = readLocalStore();
     if (store.teachers.some((t) => t.email.toLowerCase() === cleanEmail)) {
-      throw new Error("Email này đã được đăng ký!");
+      throw new Error("Email này đã được kích hoạt! Hãy chuyển sang tab Đăng nhập.");
     }
     const isFirst = store.teachers.length === 0;
+    const allowed = (store.allowedEmails || []).find(
+      (x) => x.email === cleanEmail
+    );
+    if (!isFirst && !allowed) {
+      throw new Error(
+        "⛔ Email này chưa được Quản trị viên nhà trường cấp quyền trong Danh sách Giáo viên!"
+      );
+    }
     const newTeacher: TeacherProfile = {
       uid: "t_" + Date.now(),
       email: cleanEmail,
-      fullName: cleanName,
-      department: cleanDept,
-      role: isFirst ? "SUPER_ADMIN" : "TEACHER",
-      active: isFirst ? true : store.settings.autoApproveTeachers,
+      fullName: formatProperName(params.fullName || allowed?.fullName || "Giáo viên"),
+      department: (params.department || allowed?.department || "Giáo viên").trim(),
+      role: isFirst ? "SUPER_ADMIN" : allowed!.role,
+      active: true,
       createdAt: Date.now()
     };
     store.teachers.push(newTeacher);
@@ -325,31 +436,53 @@ export async function registerTeacherAccount(params: {
   }
 
   try {
+    // 1. Kiểm tra xem hệ thống đã có cấu hình trường (Super Admin đầu tiên) chưa
+    const schoolSnap = await getDoc(doc(db, "settings", "school"));
+    const isFirstAdmin = !schoolSnap.exists();
+
+    // 2. Nếu trường đã hoạt động, BẮT BUỘC kiểm tra Whitelist TRƯỚC KHI tạo Firebase Auth user
+    let allowedData: AllowedTeacherEmail | null = null;
+    if (!isFirstAdmin) {
+      const allowedSnap = await getDoc(doc(db, "allowed_teachers", cleanEmail));
+      if (!allowedSnap.exists()) {
+        throw new Error(
+          "⛔ Email này không nằm trong Danh sách Giáo viên của nhà trường! Chỉ những email đã được Quản trị viên thêm vào Whitelist mới được kích hoạt tài khoản."
+        );
+      }
+      allowedData = allowedSnap.data() as AllowedTeacherEmail;
+    }
+
     const cred = await createUserWithEmailAndPassword(
       auth,
       cleanEmail,
       params.password
     );
-    const schoolSnap = await getDoc(doc(db, "settings", "school"));
-    const isFirstAdmin = !schoolSnap.exists();
-    const schoolData = schoolSnap.exists()
-      ? (schoolSnap.data() as SchoolSettings)
-      : getDefaultSchoolSettings();
 
     const profile: TeacherProfile = {
       uid: cred.user.uid,
       email: cleanEmail,
-      fullName: cleanName,
-      department: cleanDept,
-      role: isFirstAdmin ? "SUPER_ADMIN" : "TEACHER",
-      active: isFirstAdmin ? true : Boolean(schoolData.autoApproveTeachers),
+      fullName: formatProperName(
+        params.fullName || allowedData?.fullName || "Giáo viên"
+      ),
+      department: (
+        params.department ||
+        allowedData?.department ||
+        "Giáo viên phụ trách"
+      ).trim(),
+      role: isFirstAdmin ? "SUPER_ADMIN" : allowedData!.role,
+      active: true,
       createdAt: Date.now()
     };
 
-    await setDoc(doc(db, "teachers", cred.user.uid), profile);
-
-    if (isFirstAdmin) {
-      await setDoc(doc(db, "settings", "school"), schoolData);
+    try {
+      await setDoc(doc(db, "teachers", cred.user.uid), profile);
+      if (isFirstAdmin) {
+        await setDoc(doc(db, "settings", "school"), getDefaultSchoolSettings());
+      }
+    } catch (innerErr) {
+      // Dọn dẹp tài khoản Auth nếu bị Firestore Rules chặn
+      await deleteUser(cred.user).catch(() => {});
+      throw innerErr;
     }
 
     return profile;

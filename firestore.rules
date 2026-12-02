@@ -23,28 +23,38 @@ service cloud.firestore {
     // 1. Cấu hình toàn trường (Danh sách lớp Khối 6-9, tên trường)
     match /settings/{docId} {
       allow read: if true;
-      // Cho phép khởi tạo lần đầu tiên khi chưa có dữ liệu hoặc bởi Super Admin
       allow create: if isSignedIn() && !exists(/databases/$(database)/documents/settings/$(docId));
       allow update, delete: if isSuperAdmin();
     }
 
-    // 2. Tài khoản Thầy Cô Giáo
+    // 2. Danh sách Trắng Email Giáo Viên được phép tạo/kích hoạt tài khoản (Whitelist)
+    match /allowed_teachers/{emailId} {
+      // Cho phép kiểm tra 1 email cụ thể khi kích hoạt lần đầu, CẤM liệt kê danh sách từ bên ngoài
+      allow get: if true;
+      allow list, create, update, delete: if isSuperAdmin();
+    }
+
+    // 3. Hồ sơ Tài khoản Thầy Cô Giáo
     match /teachers/{uid} {
       allow read: if isSignedIn();
-      // Giáo viên tự tạo hồ sơ khi đăng ký:
-      // - Nếu chưa có settings/school (tài khoản đầu tiên của trường) -> được nhận quyền SUPER_ADMIN
-      // - Các tài khoản sau mặc định là TEACHER
+      // CHỈ cho phép tạo hồ sơ Giáo viên trong 2 trường hợp:
+      // (a) Khởi tạo Super Admin đầu tiên khi trường chưa có settings/school
+      // (b) Email đăng nhập ĐÃ CÓ TRONG WHITELIST allowed_teachers do Super Admin cấp trước
       allow create: if isSignedIn()
         && request.auth.uid == uid
         && (
           !exists(/databases/$(database)/documents/settings/school)
-          || request.resource.data.role == 'TEACHER'
+          || (
+            request.auth.token.email != null
+            && exists(/databases/$(database)/documents/allowed_teachers/$(request.auth.token.email.lower()))
+            && request.resource.data.role == get(/databases/$(database)/documents/allowed_teachers/$(request.auth.token.email.lower())).data.role
+            && request.resource.data.active == true
+          )
         );
-      allow update, delete: if isSuperAdmin()
-        || (isSignedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role && request.resource.data.active == resource.data.active);
+      allow update, delete: if isSuperAdmin();
     }
 
-    // 3. Sự kiện ngoại khóa
+    // 4. Sự kiện ngoại khóa
     match /events/{eventId} {
       allow read: if true;
       allow create: if isApprovedTeacher() && request.resource.data.ownerId == request.auth.uid;
@@ -55,7 +65,7 @@ service cloud.firestore {
         || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmedCount', 'waitlistCount', 'updatedAt']);
     }
 
-    // 4. Đơn đăng ký công khai (KHÔNG chứa SĐT và mã PIN)
+    // 5. Đơn đăng ký công khai (KHÔNG chứa SĐT và mã PIN)
     match /registrations/{regId} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly([
@@ -83,20 +93,20 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
     }
 
-    // 5. Thông tin SĐT liên hệ riêng tư (CHỈ Giáo viên tạo sự kiện & Super Admin đọc được)
+    // 6. Thông tin SĐT liên hệ riêng tư (CHỈ Giáo viên tạo sự kiện & Super Admin đọc được)
     match /registration_contacts/{regId} {
       allow create: if request.resource.data.keys().hasOnly(['eventId', 'ownerId', 'contactPhone', 'createdAt']);
       allow read, delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
       allow update: if false;
     }
 
-    // 6. Khóa xác thực PIN 4 số (Không ai được đọc/liệt kê từ client, chỉ dùng để Rule Engine đối chiếu exists())
+    // 7. Khóa xác thực PIN 4 số (Không ai được đọc/liệt kê từ client, chỉ dùng để Rule Engine đối chiếu exists())
     match /registration_pins/{pinDocId} {
       allow create: if request.resource.data.keys().hasOnly(['regId', 'createdAt']);
       allow read, update, delete: if false;
     }
 
-    // 7. Album ảnh kỷ niệm hoạt động (Tùy chọn)
+    // 8. Album ảnh kỷ niệm hoạt động (Tùy chọn)
     match /event_photos/{photoId} {
       allow read: if true;
       allow create: if isSuperAdmin() || (isApprovedTeacher() && request.resource.data.ownerId == request.auth.uid);
