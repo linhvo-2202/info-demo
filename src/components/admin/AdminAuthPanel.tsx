@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
   KeyRound,
   Lock,
   MailCheck,
-  ShieldCheck,
   Sparkles
 } from "lucide-react";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import {
-  checkIsFirstTimeSetup,
   demoQuickLogin,
   lookupAllowedEmail,
   registerTeacherAccount,
@@ -24,7 +22,6 @@ import type { AllowedTeacherEmail } from "@/types/models";
 
 export default function AdminAuthPanel() {
   const [mode, setMode] = useState<"LOGIN" | "ACTIVATE">("LOGIN");
-  const [isFirstSetup, setIsFirstSetup] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,13 +35,6 @@ export default function AdminAuthPanel() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    checkIsFirstTimeSetup().then((first) => {
-      setIsFirstSetup(first);
-      if (first) setMode("ACTIVATE");
-    });
-  }, []);
 
   async function handleCheckWhitelist(e: React.FormEvent) {
     e.preventDefault();
@@ -122,8 +112,8 @@ export default function AdminAuthPanel() {
             Đăng Nhập Quản Lý Hoạt Động
           </h1>
           <p className="mt-1 text-xs text-violet-100 sm:text-sm">
-            Chỉ những tài khoản Email nằm trong danh sách giáo viên do Nhà
-            trường cấp quyền mới có thể đăng nhập.
+            Chỉ tài khoản Quản trị viên và Email giáo viên nằm trong danh sách
+            nhà trường cấp quyền mới có thể đăng nhập.
           </p>
         </div>
 
@@ -135,10 +125,11 @@ export default function AdminAuthPanel() {
               setMode("LOGIN");
               setError(null);
             }}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${mode === "LOGIN"
+            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${
+              mode === "LOGIN"
                 ? "border-violet-600 bg-white text-violet-700"
                 : "border-transparent text-slate-500"
-              }`}
+            }`}
           >
             <KeyRound className="h-4 w-4" /> Đăng nhập
           </button>
@@ -148,13 +139,13 @@ export default function AdminAuthPanel() {
               setMode("ACTIVATE");
               setError(null);
             }}
-            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${mode === "ACTIVATE"
+            className={`flex items-center justify-center gap-1.5 border-b-2 py-3.5 transition ${
+              mode === "ACTIVATE"
                 ? "border-violet-600 bg-white text-violet-700"
                 : "border-transparent text-slate-500"
-              }`}
+            }`}
           >
-            <MailCheck className="h-4 w-4" />
-            {isFirstSetup ? "Khởi tạo Super Admin" : "Kích hoạt Email được cấp"}
+            <MailCheck className="h-4 w-4" /> Kích hoạt Email được cấp
           </button>
         </div>
 
@@ -170,14 +161,15 @@ export default function AdminAuthPanel() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Email giáo viên *
+                  Tài khoản Quản trị hoặc Email giáo viên *
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="giaovien@thcs.edu.vn"
+                  placeholder="VD: admin hoặc giaovien@gmail.com"
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-violet-600"
                 />
               </div>
@@ -190,6 +182,7 @@ export default function AdminAuthPanel() {
                   type="password"
                   required
                   minLength={6}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -207,8 +200,8 @@ export default function AdminAuthPanel() {
             </form>
           )}
 
-          {/* TAB 2: WHITELIST ACTIVATION (OR FIRST-TIME SUPER ADMIN SETUP) */}
-          {mode === "ACTIVATE" && !isFirstSetup && !verifiedWhitelist && (
+          {/* TAB 2: WHITELIST ACTIVATION */}
+          {mode === "ACTIVATE" && !verifiedWhitelist && (
             <form onSubmit={handleCheckWhitelist} className="space-y-4">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                 Nhập Email giáo viên đã được <strong>Super Admin</strong> nhà
@@ -242,59 +235,34 @@ export default function AdminAuthPanel() {
             </form>
           )}
 
-          {mode === "ACTIVATE" && (isFirstSetup || verifiedWhitelist) && (
+          {mode === "ACTIVATE" && verifiedWhitelist && (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {isFirstSetup ? (
-                <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900">
-                  <ShieldCheck className="mr-1 inline h-4 w-4 text-violet-600" />
-                  Thiết lập lần đầu: Tài khoản này sẽ nhận quyền{" "}
-                  <strong>Super Admin</strong> (Quản lý danh sách Email giáo
-                  viên & lớp học toàn trường).
-                </div>
-              ) : (
-                <div className="flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-                  <div>
-                    <div className="flex items-center gap-1 font-extrabold text-emerald-800">
-                      <CheckCircle2 className="h-4 w-4" /> Email hợp lệ trong
-                      danh sách trường!
-                    </div>
-                    <div className="mt-0.5">
-                      {verifiedWhitelist?.email} · Quyền:{" "}
-                      <strong>
-                        {verifiedWhitelist?.role === "SUPER_ADMIN"
-                          ? "Super Admin"
-                          : "Giáo viên"}
-                      </strong>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVerifiedWhitelist(null);
-                      setPassword("");
-                    }}
-                    className="font-bold text-emerald-700 underline"
-                  >
-                    Đổi email
-                  </button>
-                </div>
-              )}
-
-              {isFirstSetup && (
+              <div className="flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Email Quản trị viên *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@thcs.edu.vn"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-violet-600"
-                  />
+                  <div className="flex items-center gap-1 font-extrabold text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4" /> Email hợp lệ trong
+                    danh sách trường!
+                  </div>
+                  <div className="mt-0.5">
+                    {verifiedWhitelist.email} · Quyền:{" "}
+                    <strong>
+                      {verifiedWhitelist.role === "SUPER_ADMIN"
+                        ? "Super Admin"
+                        : "Giáo viên"}
+                    </strong>
+                  </div>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerifiedWhitelist(null);
+                    setPassword("");
+                  }}
+                  className="font-bold text-emerald-700 underline"
+                >
+                  Đổi email
+                </button>
+              </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
@@ -319,7 +287,7 @@ export default function AdminAuthPanel() {
                   required
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  placeholder="VD: GV Thể chất / Tổng phụ trách"
+                  placeholder="VD: GV Thể chất"
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-violet-600"
                 />
               </div>

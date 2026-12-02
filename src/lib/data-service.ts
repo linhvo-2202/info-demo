@@ -264,18 +264,55 @@ function translateFirebaseError(err: unknown): Error {
   return err instanceof Error ? err : new Error(msg);
 }
 
+export const ROOT_SUPERADMIN_AUTH_EMAIL = "admin@thcs-portal.local";
+
+export function resolveLoginEmail(identifier: string): string {
+  const clean = identifier.trim().toLowerCase();
+  if (!clean) return "";
+  if (!clean.includes("@")) {
+    return `${clean}@thcs-portal.local`;
+  }
+  return clean;
+}
+
 export async function signInTeacher(
-  email: string,
+  emailOrUsername: string,
   password: string
 ): Promise<TeacherProfile> {
+  const resolvedEmail = resolveLoginEmail(emailOrUsername);
+  const rawIdentifier = emailOrUsername.trim().toLowerCase();
+
   if (!isFirebaseConfigured || !auth || !db) {
     const store = readLocalStore();
+    if (rawIdentifier === "admin" && password === "Abcd1234@") {
+      let adminDoc = store.teachers.find((t) => t.email === "admin");
+      if (!adminDoc) {
+        adminDoc = {
+          uid: "t_superadmin_root",
+          email: "admin",
+          fullName: "Quản trị viên (Super Admin)",
+          department: "Quản trị hệ thống",
+          role: "SUPER_ADMIN",
+          active: true,
+          createdAt: Date.now()
+        };
+        store.teachers.unshift(adminDoc);
+        writeLocalStore(store);
+      }
+      window.localStorage.setItem(LOCAL_AUTH_KEY, adminDoc.uid);
+      broadcastChannel?.postMessage({ ts: Date.now() });
+      localListeners.forEach((fn) => fn());
+      return adminDoc;
+    }
+
     const found = store.teachers.find(
-      (t) => t.email.toLowerCase() === email.trim().toLowerCase()
+      (t) =>
+        t.email.toLowerCase() === rawIdentifier ||
+        t.email.toLowerCase() === resolvedEmail
     );
     if (!found || !found.active) {
       throw new Error(
-        "⛔ Email này không nằm trong danh sách Giáo viên hoạt động của nhà trường!"
+        "⛔ Tài khoản này không nằm trong danh sách Giáo viên hoạt động của nhà trường!"
       );
     }
     window.localStorage.setItem(LOCAL_AUTH_KEY, found.uid);
@@ -285,14 +322,39 @@ export async function signInTeacher(
   }
 
   try {
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const cred = await signInWithEmailAndPassword(
+      auth,
+      resolvedEmail,
+      password
+    );
     const snap = await getDoc(doc(db, "teachers", cred.user.uid));
+
     if (!snap.exists()) {
+      // Tự động khởi tạo hồ sơ Firestore cho tài khoản Super Admin gốc (admin) nếu chưa có hồ sơ
+      if (resolvedEmail === ROOT_SUPERADMIN_AUTH_EMAIL) {
+        const rootProfile: TeacherProfile = {
+          uid: cred.user.uid,
+          email: "admin",
+          fullName: "Quản trị viên (Super Admin)",
+          department: "Quản trị toàn trường",
+          role: "SUPER_ADMIN",
+          active: true,
+          createdAt: Date.now()
+        };
+        await setDoc(doc(db, "teachers", cred.user.uid), rootProfile);
+        const schoolSnap = await getDoc(doc(db, "settings", "school"));
+        if (!schoolSnap.exists()) {
+          await setDoc(doc(db, "settings", "school"), getDefaultSchoolSettings());
+        }
+        return rootProfile;
+      }
+
       await signOut(auth);
       throw new Error(
         "⛔ Tài khoản này không thuộc Danh sách Giáo viên của nhà trường!"
       );
     }
+
     const profile = snap.data() as TeacherProfile;
     if (!profile.active) {
       await signOut(auth);

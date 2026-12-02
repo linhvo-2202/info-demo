@@ -12,12 +12,25 @@ service cloud.firestore {
 
     function isApprovedTeacher() {
       return isSignedIn()
-        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
-        && teacherDoc().data.active == true;
+        && (
+          request.auth.uid == 'ZLaFXsLURNZIVBBGAcgt5ipUy603'
+          || (
+            exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+            && teacherDoc().data.active == true
+          )
+        );
     }
 
     function isSuperAdmin() {
-      return isApprovedTeacher() && teacherDoc().data.role == 'SUPER_ADMIN';
+      return isSignedIn()
+        && (
+          request.auth.uid == 'ZLaFXsLURNZIVBBGAcgt5ipUy603'
+          || (
+            exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+            && teacherDoc().data.active == true
+            && teacherDoc().data.role == 'SUPER_ADMIN'
+          )
+        );
     }
 
     // 1. Cấu hình toàn trường (Danh sách lớp Khối 6-9, tên trường)
@@ -37,13 +50,15 @@ service cloud.firestore {
     // 3. Hồ sơ Tài khoản Thầy Cô Giáo
     match /teachers/{uid} {
       allow read: if isSignedIn();
-      // CHỈ cho phép tạo hồ sơ Giáo viên trong 2 trường hợp:
-      // (a) Khởi tạo Super Admin đầu tiên khi trường chưa có settings/school
-      // (b) Email đăng nhập ĐÃ CÓ TRONG WHITELIST allowed_teachers do Super Admin cấp trước
+      // CHỈ cho phép tạo hồ sơ Giáo viên trong 3 trường hợp:
+      // (a) Tài khoản Super Admin gốc (admin -> admin@thcs-portal.local)
+      // (b) Khởi tạo Super Admin đầu tiên khi trường chưa có settings/school
+      // (c) Email đăng nhập ĐÃ CÓ TRONG WHITELIST allowed_teachers do Super Admin cấp trước
       allow create: if isSignedIn()
         && request.auth.uid == uid
         && (
-          !exists(/databases/$(database)/documents/settings/school)
+          (request.auth.token.email != null && request.auth.token.email.lower() == 'admin@thcs-portal.local')
+          || !exists(/databases/$(database)/documents/settings/school)
           || (
             request.auth.token.email != null
             && exists(/databases/$(database)/documents/allowed_teachers/$(request.auth.token.email.lower()))
