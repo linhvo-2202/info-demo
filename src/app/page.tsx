@@ -35,6 +35,7 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 6000);
     const unsubEv = subscribeEvents((list) => {
       setEvents(list);
       setLoading(false);
@@ -42,6 +43,7 @@ export default function HomePage() {
     const unsubSet = subscribeSchoolSettings(setSettings);
     const unsubAuth = subscribeAuthTeacher((t) => setTeacher(t));
     return () => {
+      clearTimeout(timer);
       unsubEv();
       unsubSet();
       unsubAuth();

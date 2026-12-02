@@ -226,6 +226,41 @@ export function subscribeAuthTeacher(
   };
 }
 
+function translateFirebaseError(err: unknown): Error {
+  const code =
+    typeof err === "object" && err !== null && "code" in err
+      ? String((err as { code?: string }).code)
+      : "";
+  const msg = err instanceof Error ? err.message : String(err);
+
+  if (code === "auth/operation-not-allowed" || msg.includes("auth/operation-not-allowed")) {
+    return new Error(
+      "Chưa bật đăng nhập Email/Password trên Firebase! Bạn hãy vào Firebase Console -> Authentication -> tab Sign-in method -> bấm vào Email/Password -> gạt Enable -> Save."
+    );
+  }
+  if (code === "auth/email-already-in-use" || msg.includes("auth/email-already-in-use")) {
+    return new Error("Email này đã được đăng ký rồi! Hãy chuyển sang tab Đăng nhập.");
+  }
+  if (
+    code === "auth/invalid-credential" ||
+    code === "auth/wrong-password" ||
+    code === "auth/user-not-found"
+  ) {
+    return new Error("Email hoặc mật khẩu chưa chính xác.");
+  }
+  if (code === "auth/unauthorized-domain") {
+    return new Error(
+      "Tên miền Vercel chưa được thêm vào Firebase! Vào Firebase Console -> Authentication -> Settings -> Authorized domains -> Add domain (info-demo.vercel.app)."
+    );
+  }
+  if (code === "permission-denied" || msg.includes("Missing or insufficient permissions")) {
+    return new Error(
+      "Chưa cập nhật Firestore Rules! Hãy vào Firebase Console -> Firestore Database -> tab Rules -> dán nội dung file firestore.rules và bấm Publish."
+    );
+  }
+  return err instanceof Error ? err : new Error(msg);
+}
+
 export async function signInTeacher(
   email: string,
   password: string
@@ -246,12 +281,16 @@ export async function signInTeacher(
     return found;
   }
 
-  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-  const snap = await getDoc(doc(db, "teachers", cred.user.uid));
-  if (!snap.exists()) {
-    throw new Error("Hồ sơ giáo viên chưa được khởi tạo.");
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const snap = await getDoc(doc(db, "teachers", cred.user.uid));
+    if (!snap.exists()) {
+      throw new Error("Hồ sơ giáo viên chưa được khởi tạo.");
+    }
+    return snap.data() as TeacherProfile;
+  } catch (err) {
+    throw translateFirebaseError(err);
   }
-  return snap.data() as TeacherProfile;
 }
 
 export async function registerTeacherAccount(params: {
@@ -285,34 +324,38 @@ export async function registerTeacherAccount(params: {
     return newTeacher;
   }
 
-  const cred = await createUserWithEmailAndPassword(
-    auth,
-    cleanEmail,
-    params.password
-  );
-  const schoolSnap = await getDoc(doc(db, "settings", "school"));
-  const isFirstAdmin = !schoolSnap.exists();
-  const schoolData = schoolSnap.exists()
-    ? (schoolSnap.data() as SchoolSettings)
-    : getDefaultSchoolSettings();
+  try {
+    const cred = await createUserWithEmailAndPassword(
+      auth,
+      cleanEmail,
+      params.password
+    );
+    const schoolSnap = await getDoc(doc(db, "settings", "school"));
+    const isFirstAdmin = !schoolSnap.exists();
+    const schoolData = schoolSnap.exists()
+      ? (schoolSnap.data() as SchoolSettings)
+      : getDefaultSchoolSettings();
 
-  const profile: TeacherProfile = {
-    uid: cred.user.uid,
-    email: cleanEmail,
-    fullName: cleanName,
-    department: cleanDept,
-    role: isFirstAdmin ? "SUPER_ADMIN" : "TEACHER",
-    active: isFirstAdmin ? true : Boolean(schoolData.autoApproveTeachers),
-    createdAt: Date.now()
-  };
+    const profile: TeacherProfile = {
+      uid: cred.user.uid,
+      email: cleanEmail,
+      fullName: cleanName,
+      department: cleanDept,
+      role: isFirstAdmin ? "SUPER_ADMIN" : "TEACHER",
+      active: isFirstAdmin ? true : Boolean(schoolData.autoApproveTeachers),
+      createdAt: Date.now()
+    };
 
-  await setDoc(doc(db, "teachers", cred.user.uid), profile);
+    await setDoc(doc(db, "teachers", cred.user.uid), profile);
 
-  if (isFirstAdmin) {
-    await setDoc(doc(db, "settings", "school"), schoolData);
+    if (isFirstAdmin) {
+      await setDoc(doc(db, "settings", "school"), schoolData);
+    }
+
+    return profile;
+  } catch (err) {
+    throw translateFirebaseError(err);
   }
-
-  return profile;
 }
 
 export async function demoQuickLogin(uid: string): Promise<void> {
