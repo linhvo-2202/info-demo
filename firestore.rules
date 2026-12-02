@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function teacherDoc() {
+      return get(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    }
+
+    function isApprovedTeacher() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+        && teacherDoc().data.active == true;
+    }
+
+    function isSuperAdmin() {
+      return isApprovedTeacher() && teacherDoc().data.role == 'SUPER_ADMIN';
+    }
+
+    // 1. Cấu hình toàn trường (Danh sách lớp Khối 6-9, tên trường)
+    match /settings/{docId} {
+      allow read: if true;
+      // Cho phép khởi tạo lần đầu tiên khi chưa có dữ liệu hoặc bởi Super Admin
+      allow create: if isSignedIn() && !exists(/databases/$(database)/documents/settings/$(docId));
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // 2. Tài khoản Thầy Cô Giáo
+    match /teachers/{uid} {
+      allow read: if isSignedIn();
+      // Giáo viên tự tạo hồ sơ khi đăng ký:
+      // - Nếu chưa có settings/school (tài khoản đầu tiên của trường) -> được nhận quyền SUPER_ADMIN
+      // - Các tài khoản sau mặc định là TEACHER
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && (
+          !exists(/databases/$(database)/documents/settings/school)
+          || request.resource.data.role == 'TEACHER'
+        );
+      allow update, delete: if isSuperAdmin()
+        || (isSignedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role && request.resource.data.active == resource.data.active);
+    }
+
+    // 3. Sự kiện ngoại khóa
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isApprovedTeacher() && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
+      allow update: if isSuperAdmin()
+        || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid)
+        // Cho phép giao dịch đăng ký / hủy đơn của học sinh cập nhật bộ đếm real-time
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmedCount', 'waitlistCount', 'updatedAt']);
+    }
+
+    // 4. Đơn đăng ký công khai (KHÔNG chứa SĐT và mã PIN)
+    match /registrations/{regId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+        'eventId', 'ownerId', 'studentName', 'normalizedName',
+        'grade', 'className', 'teamName', 'teamMembers',
+        'note', 'status', 'attended', 'createdAt'
+      ]) && (request.resource.data.status == 'CONFIRMED' || request.resource.data.status == 'WAITLIST');
+
+      allow update: if isSuperAdmin()
+        || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid)
+        // Học sinh tự hủy đơn bằng đúng Mã PIN 4 số đã đặt
+        || (
+          resource.data.status != 'CANCELLED'
+          && request.resource.data.status == 'CANCELLED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelPinUsed', 'cancelledAt'])
+          && exists(/databases/$(database)/documents/registration_pins/$(regId + '_' + request.resource.data.cancelPinUsed))
+        )
+        // Tự động đôn từ Dự bị (WAITLIST) lên Chính thức (CONFIRMED) khi có bạn hủy đơn
+        || (
+          resource.data.status == 'WAITLIST'
+          && request.resource.data.status == 'CONFIRMED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        );
+
+      allow delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // 5. Thông tin SĐT liên hệ riêng tư (CHỈ Giáo viên tạo sự kiện & Super Admin đọc được)
+    match /registration_contacts/{regId} {
+      allow create: if request.resource.data.keys().hasOnly(['eventId', 'ownerId', 'contactPhone', 'createdAt']);
+      allow read, delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
+      allow update: if false;
+    }
+
+    // 6. Khóa xác thực PIN 4 số (Không ai được đọc/liệt kê từ client, chỉ dùng để Rule Engine đối chiếu exists())
+    match /registration_pins/{pinDocId} {
+      allow create: if request.resource.data.keys().hasOnly(['regId', 'createdAt']);
+      allow read, update, delete: if false;
+    }
+
+    // 7. Album ảnh kỷ niệm hoạt động (Tùy chọn)
+    match /event_photos/{photoId} {
+      allow read: if true;
+      allow create: if isSuperAdmin() || (isApprovedTeacher() && request.resource.data.ownerId == request.auth.uid);
+      allow update, delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
+    }
+  }
+}

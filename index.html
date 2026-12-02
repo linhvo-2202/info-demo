@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Hoạt Động Ngoại Khóa - Trường THCS Nguyễn Du (v2)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --teacher: #7c3aed;
+      --teacher-soft: #f5f3ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #ea580c;
+      --warning-soft: #ffedd5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --gold-soft: #fef9c3;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .role-controls {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .role-switch {
+      display: inline-flex; background: #eef2f6; padding: 4px;
+      border-radius: 999px; border: 1px solid var(--border);
+    }
+    .role-btn {
+      border: none; background: transparent; padding: 7px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; transition: all 0.18s ease;
+    }
+    .role-btn.active-student {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+    .role-btn.active-teacher {
+      background: var(--teacher); color: #fff;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+    }
+    .teacher-picker-bar {
+      background: var(--teacher-soft);
+      border-bottom: 1px solid #ddd6fe;
+      padding: 9px 20px;
+      display: none;
+    }
+    .teacher-picker-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px;
+    }
+    .btn-ghost {
+      border: 1px solid var(--border); background: #fff; color: var(--text-muted);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--text); }
+
+    .container { max-width: 1180px; margin: 22px auto 0; padding: 0 20px; }
+
+    /* Hero Banner */
+    .hero {
+      border-radius: 20px; padding: 24px 28px; color: #fff; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 20px; box-shadow: var(--shadow);
+    }
+    .hero-student { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .hero-teacher { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%); }
+    .hero-text h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .hero-text p { font-size: 14px; opacity: 0.92; max-width: 620px; }
+
+    .kpi-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 12px 18px; border-radius: 14px; min-width: 120px; text-align: center;
+    }
+    .kpi-num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .kpi-label { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .pill-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text-muted); padding: 7px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .pill.active {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+    }
+    .pill.active-mine {
+      background: var(--teacher-soft); border-color: var(--teacher); color: var(--teacher);
+    }
+    .filter-inputs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    select, input, textarea {
+      font-family: inherit; font-size: 14px; padding: 8px 12px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-teacher { background: var(--teacher); color: #fff; }
+    .btn-teacher:hover { background: #6d28d9; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger-soft {
+      background: var(--danger-soft); color: var(--danger);
+      padding: 5px 10px; font-size: 12px; border-radius: 8px;
+    }
+
+    /* Cards Grid */
+    .events-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1); }
+    .card-banner {
+      padding: 15px 18px; color: #fff;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .theme-SPORTS { background: linear-gradient(135deg, #059669, #10b981); }
+    .theme-ARTS { background: linear-gradient(135deg, #db2777, #f43f5e); }
+    .theme-STEM { background: linear-gradient(135deg, #2563eb, #6366f1); }
+    .theme-VOLUNTEER { background: linear-gradient(135deg, #d97706, #f59e0b); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .badge-glass { background: rgba(255, 255, 255, 0.22); color: #fff; backdrop-filter: blur(4px); }
+    .badge-owner { background: var(--teacher-soft); color: var(--teacher); border: 1px solid #ddd6fe; }
+    .status-OPEN { background: var(--success-soft); color: var(--success); }
+    .status-CLOSED { background: var(--warning-soft); color: var(--warning); }
+    .status-PUBLISHED { background: var(--gold-soft); color: #a16207; }
+
+    .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .card-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .meta-list { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; margin-top: auto;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .winner-preview {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px;
+      padding: 10px 12px; font-size: 13px;
+    }
+    .winner-preview strong { color: #b45309; }
+    .card-footer {
+      padding: 13px 18px; border-top: 1px solid var(--border);
+      background: var(--surface-alt); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px); z-index: 100; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 820px; max-height: 90vh;
+      border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+    .modal-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .modal-close {
+      border: none; background: #f1f5f9; width: 34px; height: 34px;
+      border-radius: 999px; font-size: 18px; cursor: pointer; color: var(--text-muted); flex-shrink: 0;
+    }
+    .modal-tabs {
+      display: flex; border-bottom: 1px solid var(--border);
+      background: var(--surface-alt); padding: 0 22px; gap: 18px; overflow-x: auto;
+    }
+    .modal-tab {
+      border: none; background: transparent; padding: 12px 4px;
+      font-size: 14px; font-weight: 700; color: var(--text-muted);
+      border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+    }
+    .modal-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
+
+    /* Forms & Tables */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 620px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--text); }
+    .field small { font-size: 12px; color: var(--text-muted); }
+
+    .info-callout {
+      background: var(--primary-soft); border: 1px solid #bfdbfe;
+      color: #1e40af; padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 16px;
+    }
+    .podium-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .award-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface-alt); }
+    .award-rank-1 { background: #fefce8; border-color: #fde047; }
+    .award-rank-2 { background: #f8fafc; border-color: #cbd5e1; }
+    .award-rank-3 { background: #fff7ed; border-color: #fdba74; }
+
+    /* Gallery Grid & Lightbox */
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px; margin-top: 10px;
+    }
+    .photo-card {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #fff; position: relative; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .photo-card:hover { transform: translateY(-2px); }
+    .photo-card img {
+      width: 100%; height: 130px; object-fit: cover; display: block;
+    }
+    .photo-caption {
+      padding: 8px 10px; font-size: 12px; color: var(--text-muted); font-weight: 600;
+    }
+    .photo-del-btn {
+      position: absolute; top: 6px; right: 6px;
+      background: rgba(220, 38, 38, 0.9); color: #fff; border: none;
+      width: 24px; height: 24px; border-radius: 999px; font-size: 12px;
+      cursor: pointer; font-weight: 800;
+    }
+
+    /* Class Config Grid */
+    .grade-config-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;
+    }
+    .grade-col {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .class-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .class-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .class-chip button {
+      border: none; background: transparent; color: var(--danger);
+      cursor: pointer; font-weight: 800; font-size: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th {
+      background: var(--surface-alt); color: var(--text-muted);
+      font-weight: 700; font-size: 12px; text-transform: uppercase;
+    }
+
+    .toast-wrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 250;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22); max-width: 380px;
+    }
+    .toast.error { background: #dc2626; }
+    .toast.success { background: #15803d; }
+    .empty-state {
+      text-align: center; padding: 36px 20px; color: var(--text-muted);
+      background: #fff; border-radius: var(--radius); border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🏫</div>
+        <div>
+          <div class="brand-title">Cổng Hoạt Động THCS Nguyễn Du</div>
+          <div class="brand-sub">Đăng ký ngoại khóa toàn trường · Cấu hình lớp động · Phân quyền Giáo viên</div>
+        </div>
+      </div>
+
+      <div class="role-controls">
+        <div class="role-switch" title="Chuyển đổi góc nhìn để trải nghiệm Demo">
+          <button id="btnRoleStudent" class="role-btn active-student" onclick="setRole('STUDENT')">
+            🎒 Học Sinh / Phụ Huynh
+          </button>
+          <button id="btnRoleTeacher" class="role-btn" onclick="setRole('TEACHER')">
+            👩‍🏫 Thầy Cô Giáo
+          </button>
+        </div>
+        <button class="btn-ghost" onclick="resetDemoData()">🔄 Khôi phục mẫu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Teacher Account Switcher Bar (Visible in Teacher Mode) -->
+  <div id="teacherBar" class="teacher-picker-bar">
+    <div class="teacher-picker-inner">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-weight:800; color:#5b21b6;">🔐 Tài khoản Thầy/Cô đang đăng nhập:</span>
+        <select id="teacherSelect" onchange="switchTeacherAccount()" style="padding:5px 10px; font-size:13px; font-weight:700; border-color:#c4b5fd;">
+        </select>
+        <span id="teacherRoleHint" style="font-size:12px; color:#6d28d9;"></span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnConfigClasses" class="btn btn-outline" style="padding:6px 12px; font-size:12px;" onclick="openClassConfigModal()">
+          ⚙️ Cấu hình Lớp học toàn trường
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Hero Banner -->
+    <section id="heroBanner" class="hero hero-student">
+      <div class="hero-text">
+        <h1 id="heroTitle">Sôi nổi phong trào – Tự tin tỏa sáng! ✨</h1>
+        <p id="heroDesc">
+          Chọn hoạt động yêu thích, điền form đăng ký tự do chỉ trong 30 giây (không cần tài khoản) và xem bảng vinh danh cùng khoảnh khắc kỷ niệm!
+        </p>
+      </div>
+      <div class="kpi-row" id="kpiRow"></div>
+    </section>
+
+    <!-- Toolbar Filters -->
+    <section class="toolbar">
+      <div class="pill-tabs" id="statusTabs">
+        <button class="pill active" data-status="ALL" onclick="setFilterStatus('ALL')">Tất cả</button>
+        <button id="pillMine" class="pill" data-status="MINE" style="display:none;" onclick="setFilterStatus('MINE')">📌 Hoạt động tôi tạo</button>
+        <button class="pill" data-status="OPEN" onclick="setFilterStatus('OPEN')">🟢 Đang mở đăng ký</button>
+        <button class="pill" data-status="CLOSED" onclick="setFilterStatus('CLOSED')">🟠 Đã khóa sổ / Điểm danh</button>
+        <button class="pill" data-status="PUBLISHED" onclick="setFilterStatus('PUBLISHED')">🏆 Đã có kết quả</button>
+      </div>
+
+      <div class="filter-inputs">
+        <select id="filterGrade" onchange="renderApp()">
+          <option value="ALL">Tất cả khối (6 - 9)</option>
+          <option value="6">Khối 6</option>
+          <option value="7">Khối 7</option>
+          <option value="8">Khối 8</option>
+          <option value="9">Khối 9</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="🔍 Tìm tên hoạt động..." oninput="renderApp()" />
+        <button id="btnCreateEvent" class="btn btn-teacher" style="display:none;" onclick="openCreateEventModal()">
+          ➕ Tạo hoạt động của tôi
+        </button>
+      </div>
+    </section>
+
+    <!-- Events Grid -->
+    <section id="eventsGrid" class="events-grid"></section>
+  </main>
+
+  <!-- Event Detail / Management Modal -->
+  <div id="eventModal" class="modal-backdrop" onclick="if(event.target===this) closeEventModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"></div>
+          <h2 id="modalTitle" style="font-size:20px; font-weight:800;"></h2>
+        </div>
+        <button class="modal-close" onclick="closeEventModal()">✕</button>
+      </div>
+      <div id="modalTabs" class="modal-tabs"></div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Create Event Modal -->
+  <div id="createModal" class="modal-backdrop" onclick="if(event.target===this) closeCreateEventModal()">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:19px; font-weight:800;">➕ Tạo Hoạt Động Ngoại Khóa Mới</h2>
+          <p id="createModalOwnerSub" style="font-size:13px; color:var(--text-muted);"></p>
+        </div>
+        <button class="modal-close" onclick="closeCreateEventModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="createEventForm" onsubmit="submitCreateEvent(event)" class="form-grid">
+          <div class="field full">
+            <label>Tên hoạt động / cuộc thi *</label>
+            <input type="text" id="ceTitle" required placeholder="VD: Giải Cầu Lông Mùa Xuân 2027" />
+          </div>
+          <div class="field">
+            <label>Danh mục *</label>
+            <select id="ceCategory">
+              <option value="SPORTS">⚽ Thể thao</option>
+              <option value="ARTS">🎨 Văn nghệ - Mỹ thuật</option>
+              <option value="STEM">🔬 Học thuật - STEM</option>
+              <option value="VOLUNTEER">🌱 Tình nguyện - Đội</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Hình thức đăng ký *</label>
+            <select id="ceType">
+              <option value="INDIVIDUAL">👤 Cá nhân</option>
+              <option value="TEAM">👥 Theo đội / nhóm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Thời gian diễn ra *</label>
+            <input type="text" id="ceDate" required placeholder="VD: 08:00 Chủ Nhật, 27/12/2026" />
+          </div>
+          <div class="field">
+            <label>Địa điểm *</label>
+            <input type="text" id="ceLocation" required placeholder="VD: Nhà đa năng trường" />
+          </div>
+          <div class="field">
+            <label>Tổng chỉ tiêu (Số suất / đội) *</label>
+            <input type="number" id="ceMaxSlots" min="1" max="500" value="20" required />
+          </div>
+          <div class="field">
+            <label>Giới hạn tối đa mỗi lớp (Trống = Không giới hạn)</label>
+            <input type="number" id="ceMaxPerClass" min="1" max="50" placeholder="VD: 2" />
+          </div>
+          <div class="field full">
+            <label>Khối lớp được phép tham gia *</label>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px;">
+              <label style="font-weight:600;"><input type="checkbox" name="ceGrade" value="6" checked /> Khối 6</label>
+              <label style="font-weight:600;"><input type="checkbox" name="ceGrade" value="7" checked /> Khối 7</label>
+              <label style="font-weight:600;"><input type="checkbox" name="ceGrade" value="8" checked /> Khối 8</label>
+              <label style="font-weight:600;"><input type="checkbox" name="ceGrade" value="9" checked /> Khối 9</label>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Thể lệ & Dặn dò của thầy/cô *</label>
+            <textarea id="ceDesc" rows="3" required placeholder="Mô tả nội dung, trang phục hoặc dụng cụ chuẩn bị..."></textarea>
+          </div>
+          <div class="field full" style="display:flex; flex-direction:row; align-items:center; gap:8px;">
+            <input type="checkbox" id="ceWaitlist" checked style="width:auto;" />
+            <label for="ceWaitlist" style="margin:0;">Cho phép học sinh đăng ký vào <strong>Danh sách dự bị</strong> khi đã đủ suất</label>
+          </div>
+          <div class="field full" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeCreateEventModal()">Hủy</button>
+            <button type="submit" class="btn btn-teacher">🚀 Đăng hoạt động lên cổng trường</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Class Configuration Modal (Super Admin / School Settings) -->
+  <div id="classConfigModal" class="modal-backdrop" onclick="if(event.target===this) closeClassConfigModal()">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:19px; font-weight:800;">⚙️ Cấu Hình Danh Sách Lớp Học Toàn Trường</h2>
+          <p style="font-size:13px; color:var(--text-muted);">
+            Thêm hoặc bớt lớp theo từng Khối đầu năm học. Form đăng ký của học sinh sẽ cập nhật ngay lập tức!
+          </p>
+        </div>
+        <button class="modal-close" onclick="closeClassConfigModal()">✕</button>
+      </div>
+      <div id="classConfigBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop" style="z-index:180;" onclick="closeLightbox()">
+    <div style="max-width:860px; width:100%; text-align:center;" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Ảnh kỷ niệm" style="max-width:100%; max-height:76vh; border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,0.45);" />
+      <div id="lightboxCap" style="color:#fff; font-weight:700; margin-top:12px; font-size:15px;"></div>
+      <button class="btn btn-outline" style="margin-top:12px;" onclick="closeLightbox()">Đóng ảnh</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    const STORAGE_KEY = "thcs_events_demo_v2";
+
+    // Danh sách tài khoản Thầy Cô trong trường
+    const TEACHERS = [
+      { id: "t_huong", name: "Cô Mai Hương", dept: "GV Thể chất", role: "TEACHER" },
+      { id: "t_ha", name: "Cô Thu Hà", dept: "Tổ Khoa học Tự nhiên", role: "TEACHER" },
+      { id: "t_lananh", name: "Cô Lan Anh", dept: "Tổ Ngoại ngữ", role: "TEACHER" },
+      { id: "t_thao", name: "Cô Thanh Thảo", dept: "Tổng phụ trách Đội", role: "SUPER_ADMIN" }
+    ];
+
+    const CATEGORY_META = {
+      SPORTS: { label: "⚽ Thể thao", theme: "theme-SPORTS" },
+      ARTS: { label: "🎨 Văn nghệ", theme: "theme-ARTS" },
+      STEM: { label: "🔬 Học thuật - STEM", theme: "theme-STEM" },
+      VOLUNTEER: { label: "🌱 Tình nguyện", theme: "theme-VOLUNTEER" }
+    };
+
+    const STATUS_META = {
+      OPEN: { label: "Đang mở đăng ký", cls: "status-OPEN" },
+      CLOSED: { label: "Đã khóa sổ / Điểm danh", cls: "status-CLOSED" },
+      PUBLISHED: { label: "🏆 Đã có kết quả", cls: "status-PUBLISHED" }
+    };
+
+    // Tạo ảnh kỷ niệm minh họa SVG mượt mà (hoạt động 100% offline không cần internet)
+    function makeMemorySvg(bg1, bg2, icon, title, subtitle) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <circle cx="680" cy="90" r="130" fill="rgba(255,255,255,0.12)"/>
+        <circle cx="110" cy="420" r="160" fill="rgba(255,255,255,0.1)"/>
+        <text x="400" y="210" font-size="92" text-anchor="middle">${icon}</text>
+        <text x="400" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff" text-anchor="middle">${title}</text>
+        <text x="400" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="rgba(255,255,255,0.9)" text-anchor="middle">${subtitle}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    function buildDefaultClasses() {
+      return {
+        6: ["6A1", "6A2", "6A3", "6A4", "6A5"],
+        7: ["7A1", "7A2", "7A3", "7A4", "7A5"],
+        8: ["8A1", "8A2", "8A3", "8A4"],
+        9: ["9A1", "9A2", "9A3", "9A4"]
+      };
+    }
+
+    function buildInitialEvents() {
+      return [
+        {
+          id: "ev-1",
+          ownerId: "t_huong",
+          teacher: "Cô Mai Hương (GV Thể chất)",
+          title: "Giải Cờ Vua Trí Tuệ Mùa Đông 2026",
+          category: "SPORTS",
+          date: "07:30 Thứ Bảy, 12/12/2026",
+          location: "Hội trường tầng 2",
+          type: "INDIVIDUAL",
+          targetGrades: [6, 7, 8, 9],
+          maxSlots: 6,
+          maxPerClass: 2,
+          allowWaitlist: true,
+          status: "OPEN",
+          description: "Thi đấu cờ nhanh 15 phút theo hệ Thụy Sĩ 5 ván. Mỗi lớp tối đa 2 kỳ thủ. (Hiện có 5/6 bạn, hãy thử đăng ký thêm để trải nghiệm Tự xếp Dự bị & Hủy bằng PIN 1234!)",
+          registrations: [
+            { id: "r1", name: "Nguyễn Minh Khôi", grade: 7, className: "7A2", phone: "0903112233", pin: "1234", status: "CONFIRMED", attended: false, note: "Đã có bàn cờ cá nhân" },
+            { id: "r2", name: "Trần Bảo Ngọc", grade: 6, className: "6A1", phone: "0912445566", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r3", name: "Lê Hoàng Nam", grade: 8, className: "8A3", phone: "0988776655", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r4", name: "Phạm Gia Hân", grade: 7, className: "7A2", phone: "0977123123", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r5", name: "Vũ Đức Anh", grade: 9, className: "9A1", phone: "0934556677", pin: "1234", status: "CONFIRMED", attended: false, note: "" }
+          ],
+          results: [],
+          resultSummary: "",
+          photos: []
+        },
+        {
+          id: "ev-2",
+          ownerId: "t_thao",
+          teacher: "Cô Thanh Thảo (Tổng phụ trách Đội)",
+          title: "Hội Thi Nhảy Flashmob 'Sức Trẻ THCS'",
+          category: "ARTS",
+          date: "14:00 Chủ Nhật, 20/12/2026",
+          location: "Sân chính toàn trường",
+          type: "TEAM",
+          targetGrades: [6, 7, 8, 9],
+          maxSlots: 4,
+          maxPerClass: 1,
+          allowWaitlist: true,
+          status: "OPEN",
+          description: "Mỗi đội từ 6–12 học sinh, bài nhảy tự chọn tối đa 4 phút. Mỗi lớp cử tối đa 1 đội thi.",
+          registrations: [
+            { id: "r21", name: "Đặng Khánh Linh", teamName: "7A1 Stars", members: "Khánh Linh, Minh Thư, Quốc Bảo, Gia Huy, Thảo Vy, Tuấn Kiệt", grade: 7, className: "7A1", phone: "0909888777", pin: "1234", status: "CONFIRMED", attended: false, note: "Nhạc nền gửi cô qua Zalo" },
+            { id: "r22", name: "Hoàng Tuấn Minh", teamName: "8A2 Fire", members: "Tuấn Minh, Hải Đăng, Ngọc Ánh, Phương Nhi, Bảo Châu, Đức Duy", grade: 8, className: "8A2", phone: "0918222333", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r23", name: "Ngô Phương Thảo", teamName: "9A4 Legends", members: "Phương Thảo, Thanh Trúc, Minh Quân, Hoàng Long, Khánh Ngân, Quang Vinh", grade: 9, className: "9A4", phone: "0982111999", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r24", name: "Bùi Thiên Ân", teamName: "6A3 Sunshine", members: "Thiên Ân, Minh Châu, Tuấn Anh, Gia Bảo, Hồng Ngọc, Yến Nhi", grade: 6, className: "6A3", phone: "0945667788", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r25", name: "Lý Gia Hưng", teamName: "7A4 Energy", members: "Gia Hưng, Anh Tuấn, Bảo Trâm, Mai Anh, Quốc Khánh, Thanh Phong", grade: 7, className: "7A4", phone: "0966554433", pin: "1234", status: "WAITLIST", attended: false, note: "Xin đăng ký dự bị" }
+          ],
+          results: [],
+          resultSummary: "",
+          photos: []
+        },
+        {
+          id: "ev-3",
+          ownerId: "t_ha",
+          teacher: "Cô Thu Hà (Tổ Khoa học Tự nhiên)",
+          title: "Chế Tạo & Bắn Tên Lửa Nước STEM Khối 8–9",
+          category: "STEM",
+          date: "08:00 Thứ Bảy, 26/12/2026",
+          location: "Sân vận động sau trường",
+          type: "TEAM",
+          targetGrades: [8, 9],
+          maxSlots: 10,
+          maxPerClass: 2,
+          allowWaitlist: true,
+          status: "OPEN",
+          description: "Dành riêng cho học sinh Khối 8 và Khối 9 vận dụng kiến thức Vật lý áp suất. Mỗi đội 3–4 thành viên.",
+          registrations: [
+            { id: "r31", name: "Trịnh Quốc Khánh", teamName: "Apollo 8A1", members: "Quốc Khánh, Minh Đức, Hải Nam", grade: 8, className: "8A1", phone: "0905123987", pin: "1234", status: "CONFIRMED", attended: false, note: "" },
+            { id: "r32", name: "Đỗ Hà My", teamName: "Falcon 9A2", members: "Hà My, Thanh Tùng, Quốc Việt, Lan Anh", grade: 9, className: "9A2", phone: "0919334455", pin: "1234", status: "CONFIRMED", attended: false, note: "" }
+          ],
+          results: [],
+          resultSummary: "",
+          photos: []
+        },
+        {
+          id: "ev-4",
+          ownerId: "t_thao",
+          teacher: "Cô Thanh Thảo (Tổng phụ trách Đội)",
+          title: "Ngày Chủ Nhật Xanh: Đổi Giấy Vụn Lấy Sen Đá",
+          category: "VOLUNTEER",
+          date: "07:30 Chủ Nhật, 06/12/2026",
+          location: "Sảnh truyền thống",
+          type: "INDIVIDUAL",
+          targetGrades: [6, 7, 8, 9],
+          maxSlots: 15,
+          maxPerClass: null,
+          allowWaitlist: false,
+          status: "CLOSED",
+          description: "Tình nguyện viên hỗ trợ phân loại sách báo cũ đổi cây sen đá. (Đăng nhập tài khoản Cô Thanh Thảo để điểm danh & công bố kết quả có hoặc không kèm ảnh kỷ niệm!)",
+          registrations: [
+            { id: "r41", name: "Nguyễn Ngọc Diệp", grade: 8, className: "8A1", phone: "0901234567", pin: "1234", status: "CONFIRMED", attended: true, note: "Em đến sớm 15p" },
+            { id: "r42", name: "Lê Minh Quân", grade: 9, className: "9A3", phone: "0912345678", pin: "1234", status: "CONFIRMED", attended: true, note: "" },
+            { id: "r43", name: "Trần Thảo Nguyên", grade: 6, className: "6A2", phone: "0987654321", pin: "1234", status: "CONFIRMED", attended: false, note: "" }
+          ],
+          results: [],
+          resultSummary: "",
+          photos: []
+        },
+        {
+          id: "ev-5",
+          ownerId: "t_lananh",
+          teacher: "Cô Lan Anh (Tổ Ngoại ngữ)",
+          title: "Cuộc Thi Hùng Biện Tiếng Anh 'Speak Up 2026'",
+          category: "STEM",
+          date: "08:00 Chủ Nhật, 29/11/2026",
+          location: "Hội trường lớn",
+          type: "INDIVIDUAL",
+          targetGrades: [6, 7, 8, 9],
+          maxSlots: 16,
+          maxPerClass: 2,
+          allowWaitlist: true,
+          status: "PUBLISHED",
+          description: "Thử thách thuyết trình 5 phút bằng Tiếng Anh về chủ đề 'Trường học Hạnh phúc & Công nghệ Xanh'.",
+          registrations: [
+            { id: "r51", name: "Nguyễn Hà Anh", grade: 9, className: "9A1", phone: "0902111222", pin: "1234", status: "CONFIRMED", attended: true, note: "" },
+            { id: "r52", name: "Trần Minh Khang", grade: 8, className: "8A2", phone: "0903222333", pin: "1234", status: "CONFIRMED", attended: true, note: "" },
+            { id: "r53", name: "Lê Bảo Trân", grade: 7, className: "7A1", phone: "0904333444", pin: "1234", status: "CONFIRMED", attended: true, note: "" },
+            { id: "r54", name: "Phạm Tuấn Kiệt", grade: 6, className: "6A4", phone: "0905444555", pin: "1234", status: "CONFIRMED", attended: true, note: "" }
+          ],
+          results: [
+            { rank: 1, title: "Giải Nhất 🥇", winner: "Nguyễn Hà Anh", className: "9A1", metric: "9.6 / 10 điểm", note: "Phát âm tự nhiên, phản biện xuất sắc" },
+            { rank: 2, title: "Giải Nhì 🥈", winner: "Trần Minh Khang", className: "8A2", metric: "9.2 / 10 điểm", note: "Slide sáng tạo, phong thái tự tin" },
+            { rank: 3, title: "Giải Ba 🥉", winner: "Lê Bảo Trân", className: "7A1", metric: "8.9 / 10 điểm", note: "Ý tưởng thực tế, truyền cảm hứng" },
+            { rank: 4, title: "Thí sinh nhỏ tuổi ấn tượng 🎖️", winner: "Phạm Tuấn Kiệt", className: "6A4", metric: "8.6 / 10 điểm", note: "Bản lĩnh sân khấu tuyệt vời dù mới lớp 6" }
+          ],
+          resultSummary: "Cô rất tự hào về sự tự tin của các thí sinh vòng Chung kết! Giấy chứng nhận và phần quà sẽ được trao dưới cờ sáng Thứ Hai tuần tới.",
+          photos: [
+            {
+              id: "p1",
+              url: makeMemorySvg("#2563eb", "#7c3aed", "🏆🎤", "Trao Giải Nhất Chung Cuộc", "Bạn Nguyễn Hà Anh (9A1) tỏa sáng trên sân khấu Speak Up 2026"),
+              caption: "Khoảnh khắc trao Giải Nhất cho bạn Nguyễn Hà Anh (9A1)"
+            },
+            {
+              id: "p2",
+              url: makeMemorySvg("#059669", "#0ea5e9", "💬✨", "Phần Hỏi Đáp Cùng Giám Khảo", "Các thí sinh tự tin phản biện hoàn toàn bằng Tiếng Anh"),
+              caption: "Phần giao lưu hỏi đáp sôi nổi cùng Ban giám khảo"
+            },
+            {
+              id: "p3",
+              url: makeMemorySvg("#db2777", "#f59e0b", "📸🎉", "Lưu Niệm Chung Kết Toàn Trường", "Thầy cô Tổ Ngoại ngữ chụp ảnh kỷ niệm cùng các thí sinh"),
+              caption: "Ảnh tập thể thầy cô và các thí sinh đạt giải"
+            }
+          ]
+        }
+      ];
+    }
+
+    let state = {
+      role: "STUDENT", // STUDENT | TEACHER
+      currentTeacherId: "t_huong",
+      filterStatus: "ALL",
+      activeEventId: null,
+      activeTab: "INFO",
+      classes: buildDefaultClasses(),
+      events: []
+    };
+
+    function getCurrentTeacher() {
+      return TEACHERS.find(t => t.id === state.currentTeacherId) || TEACHERS[0];
+    }
+
+    // Kiểm tra giáo viên hiện tại có quyền quản trị sự kiện này không
+    function canManageEvent(ev) {
+      if (state.role !== "TEACHER") return false;
+      const t = getCurrentTeacher();
+      return t.role === "SUPER_ADMIN" || ev.ownerId === t.id;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.classes = parsed.classes || buildDefaultClasses();
+          state.events = parsed.events || buildInitialEvents();
+        } else {
+          state.classes = buildDefaultClasses();
+          state.events = buildInitialEvents();
+        }
+      } catch (e) {
+        state.classes = buildDefaultClasses();
+        state.events = buildInitialEvents();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          classes: state.classes,
+          events: state.events
+        }));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state.classes = buildDefaultClasses();
+      state.events = buildInitialEvents();
+      saveState();
+      closeEventModal();
+      closeClassConfigModal();
+      renderApp();
+      showToast("Đã khôi phục toàn bộ lớp học & dữ liệu mẫu ban đầu!", "success");
+    }
+
+    function initTeacherSelect() {
+      const sel = document.getElementById("teacherSelect");
+      sel.innerHTML = TEACHERS.map(t => `
+        <option value="${t.id}" ${t.id === state.currentTeacherId ? "selected" : ""}>
+          ${t.role === "SUPER_ADMIN" ? "⭐ " : "👩‍🏫 "}${t.name} (${t.dept}${t.role === "SUPER_ADMIN" ? " - Super Admin" : ""})
+        </option>
+      `).join("");
+      updateTeacherBarUI();
+    }
+
+    function updateTeacherBarUI() {
+      const t = getCurrentTeacher();
+      const hint = document.getElementById("teacherRoleHint");
+      const btnCfg = document.getElementById("btnConfigClasses");
+      if (t.role === "SUPER_ADMIN") {
+        hint.textContent = "Toàn quyền cấu hình lớp học & hỗ trợ mọi hoạt động toàn trường";
+        btnCfg.style.display = "inline-flex";
+      } else {
+        hint.textContent = "Tự quản lý các hoạt động do mình tạo (Các sự kiện của đồng nghiệp ở chế độ Chỉ xem)";
+        btnCfg.style.display = "inline-flex"; // Vẫn mở xem/thử cấu hình lớp với chú thích rõ
+      }
+    }
+
+    function switchTeacherAccount() {
+      state.currentTeacherId = document.getElementById("teacherSelect").value;
+      updateTeacherBarUI();
+      renderApp();
+      if (state.activeEventId) renderModalContent();
+      const t = getCurrentTeacher();
+      showToast(`Đang đăng nhập dưới tên: ${t.name}`);
+    }
+
+    function normalizeName(str) {
+      return str.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function formatProperName(str) {
+      return str.trim().replace(/\s+/g, " ").split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    }
+
+    function escapeHtml(s) {
+      if (!s) return "";
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getCounts(ev) {
+      const confirmed = ev.registrations.filter(r => r.status === "CONFIRMED").length;
+      const waitlist = ev.registrations.filter(r => r.status === "WAITLIST").length;
+      const attended = ev.registrations.filter(r => r.status === "CONFIRMED" && r.attended).length;
+      return { confirmed, waitlist, attended };
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.getElementById("btnRoleStudent").className = "role-btn" + (role === "STUDENT" ? " active-student" : "");
+      document.getElementById("btnRoleTeacher").className = "role-btn" + (role === "TEACHER" ? " active-teacher" : "");
+      document.getElementById("teacherBar").style.display = role === "TEACHER" ? "block" : "none";
+      document.getElementById("pillMine").style.display = role === "TEACHER" ? "inline-block" : "none";
+
+      if (role === "STUDENT" && state.filterStatus === "MINE") {
+        state.filterStatus = "ALL";
+      }
+
+      const hero = document.getElementById("heroBanner");
+      const heroTitle = document.getElementById("heroTitle");
+      const heroDesc = document.getElementById("heroDesc");
+      const btnCreate = document.getElementById("btnCreateEvent");
+
+      if (role === "TEACHER") {
+        initTeacherSelect();
+        hero.className = "hero hero-teacher";
+        heroTitle.textContent = "👩‍🏫 Không Gian Quản Lý Dành Cho Thầy Cô";
+        heroDesc.textContent = "Mỗi thầy cô chủ động tạo và quản lý danh sách, điểm danh, công bố giải thưởng & ảnh kỷ niệm cho hoạt động mình phụ trách.";
+        btnCreate.style.display = "inline-flex";
+      } else {
+        hero.className = "hero hero-student";
+        heroTitle.textContent = "Sôi nổi phong trào – Tự tin tỏa sáng! ✨";
+        heroDesc.textContent = "Chọn hoạt động yêu thích, điền form đăng ký tự do chỉ trong 30 giây (không cần tài khoản) và xem bảng vinh danh cùng khoảnh khắc kỷ niệm!";
+        btnCreate.style.display = "none";
+      }
+
+      syncStatusPills();
+      renderApp();
+      if (state.activeEventId) renderModalContent();
+    }
+
+    function setFilterStatus(st) {
+      state.filterStatus = st;
+      syncStatusPills();
+      renderApp();
+    }
+
+    function syncStatusPills() {
+      document.querySelectorAll("#statusTabs .pill").forEach(btn => {
+        const isAct = btn.dataset.status === state.filterStatus;
+        btn.className = "pill" + (isAct ? (btn.dataset.status === "MINE" ? " active-mine" : " active") : "");
+      });
+    }
+
+    function renderKPIs() {
+      const openCount = state.events.filter(e => e.status === "OPEN").length;
+      const pubCount = state.events.filter(e => e.status === "PUBLISHED").length;
+      const totalClasses = Object.values(state.classes).reduce((s, arr) => s + arr.length, 0);
+      const totalReg = state.events.reduce((sum, e) => sum + getCounts(e).confirmed + getCounts(e).waitlist, 0);
+
+      document.getElementById("kpiRow").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-num">${openCount}</div>
+          <div class="kpi-label">Đang mở đơn</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">${totalReg}</div>
+          <div class="kpi-label">Lượt đăng ký</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">${pubCount}</div>
+          <div class="kpi-label">Đã có kết quả</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">${totalClasses}</div>
+          <div class="kpi-label">Lớp toàn trường</div>
+        </div>
+      `;
+
+      if (state.role === "TEACHER") {
+        const t = getCurrentTeacher();
+        const mineCount = state.events.filter(e => e.ownerId === t.id).length;
+        document.getElementById("pillMine").textContent = `📌 Hoạt động tôi tạo (${mineCount})`;
+      }
+    }
+
+    function renderApp() {
+      renderKPIs();
+      const gradeVal = document.getElementById("filterGrade").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const t = getCurrentTeacher();
+
+      const filtered = state.events.filter(ev => {
+        if (state.filterStatus === "MINE") {
+          if (ev.ownerId !== t.id) return false;
+        } else if (state.filterStatus !== "ALL" && ev.status !== state.filterStatus) {
+          return false;
+        }
+        if (gradeVal !== "ALL" && !ev.targetGrades.includes(Number(gradeVal))) return false;
+        if (q && !ev.title.toLowerCase().includes(q) && !ev.description.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById("eventsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Không tìm thấy hoạt động nào phù hợp với bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ev => {
+        const cat = CATEGORY_META[ev.category] || CATEGORY_META.SPORTS;
+        const st = STATUS_META[ev.status];
+        const { confirmed, waitlist } = getCounts(ev);
+        const pct = Math.min(100, Math.round((confirmed / ev.maxSlots) * 100));
+        const unit = ev.type === "TEAM" ? "đội" : "bạn";
+        const fillColor = pct >= 100 ? "#dc2626" : pct >= 80 ? "#ea580c" : "#16a34a";
+        const gradesText = ev.targetGrades.length === 4 ? "Khối 6–9" : "Khối " + ev.targetGrades.join(", ");
+        const manageable = canManageEvent(ev);
+        const isMine = state.role === "TEACHER" && ev.ownerId === t.id;
+        const photoCount = (ev.photos || []).length;
+
+        let winnerHtml = "";
+        if (ev.status === "PUBLISHED" && ev.results.length > 0) {
+          const top1 = ev.results.find(r => r.rank === 1) || ev.results[0];
+          winnerHtml = `
+            <div class="winner-preview">
+              🏆 <strong>${escapeHtml(top1.title)}:</strong> ${escapeHtml(top1.winner)} (${escapeHtml(top1.className)})
+              ${photoCount > 0 ? `<div style="margin-top:4px; font-size:12px; color:#0369a1;">📸 Có ${photoCount} ảnh kỷ niệm hoạt động</div>` : ""}
+            </div>
+          `;
+        }
+
+        let ctaLabel = "Xem & Đăng ký ngay";
+        let btnClass = "btn-primary";
+        if (state.role === "TEACHER") {
+          if (manageable) {
+            ctaLabel = isMine ? "⚙️ Quản lý hoạt động của tôi" : "⭐ Quản lý (Super Admin)";
+            btnClass = "btn-teacher";
+          } else {
+            ctaLabel = "👁️ Xem (Của đồng nghiệp)";
+            btnClass = "btn-outline";
+          }
+        } else if (ev.status === "PUBLISHED") {
+          ctaLabel = "🏆 Xem Kết quả & Kỷ niệm";
+        } else if (ev.status === "CLOSED") {
+          ctaLabel = "Xem danh sách";
+        } else if (confirmed >= ev.maxSlots && ev.allowWaitlist) {
+          ctaLabel = "Đăng ký Dự bị";
+        }
+
+        return `
+          <article class="card">
+            <div class="card-banner ${cat.theme}">
+              <span class="badge badge-glass">${cat.label}</span>
+              <span class="badge badge-glass">${ev.type === "TEAM" ? "👥 Theo đội" : "👤 Cá nhân"} · ${gradesText}</span>
+            </div>
+            <div class="card-body">
+              <div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                  <span class="badge ${st.cls}">${st.label}</span>
+                  ${isMine ? `<span class="badge badge-owner">📌 Của tôi</span>` : ""}
+                </div>
+                <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+              </div>
+              <div class="meta-list">
+                <div>📅 <strong>Thời gian:</strong> ${escapeHtml(ev.date)}</div>
+                <div>📍 <strong>Địa điểm:</strong> ${escapeHtml(ev.location)}</div>
+                <div>👩‍🏫 <strong>Phụ trách:</strong> ${escapeHtml(ev.teacher)}</div>
+              </div>
+              ${winnerHtml}
+              <div class="progress-box">
+                <div class="progress-top">
+                  <span>Đã đăng ký: <strong style="color:${fillColor}">${confirmed}/${ev.maxSlots} ${unit}</strong></span>
+                  <span>${waitlist > 0 ? `+${waitlist} dự bị` : (ev.maxSlots - confirmed > 0 && ev.status === "OPEN" ? `Còn ${ev.maxSlots - confirmed} chỗ` : `${pct}%`)}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%; background:${fillColor};"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span style="font-size:12px; color:var(--text-muted);">
+                ${ev.maxPerClass ? `Tối đa ${ev.maxPerClass} ${unit}/lớp` : "Mở tự do các lớp"}
+              </span>
+              <button class="btn ${btnClass}" style="padding:7px 13px; font-size:12.5px;" onclick="openEventModal('${ev.id}')">
+                ${ctaLabel}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openEventModal(eventId, preferredTab) {
+      state.activeEventId = eventId;
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      if (preferredTab) {
+        state.activeTab = preferredTab;
+      } else if (ev.status === "PUBLISHED") {
+        state.activeTab = "RESULTS";
+      } else if (canManageEvent(ev)) {
+        state.activeTab = "LIST";
+      } else {
+        state.activeTab = "INFO";
+      }
+
+      document.getElementById("eventModal").classList.add("open");
+      renderModalContent();
+    }
+
+    function closeEventModal() {
+      state.activeEventId = null;
+      document.getElementById("eventModal").classList.remove("open");
+    }
+
+    function switchModalTab(tab) {
+      state.activeTab = tab;
+      renderModalContent();
+    }
+
+    function renderModalContent() {
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) return;
+      const cat = CATEGORY_META[ev.category] || CATEGORY_META.SPORTS;
+      const st = STATUS_META[ev.status];
+      const { confirmed, waitlist } = getCounts(ev);
+      const unit = ev.type === "TEAM" ? "đội" : "bạn";
+      const manageable = canManageEvent(ev);
+      const photoCount = (ev.photos || []).length;
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="badge ${st.cls}">${st.label}</span>
+        <span class="badge" style="background:#f1f5f9; color:#334155;">${cat.label}</span>
+        <span class="badge" style="background:#f1f5f9; color:#334155;">Khối ${ev.targetGrades.join(", ")}</span>
+        <span class="badge badge-owner">👩‍🏫 ${escapeHtml(ev.teacher)}</span>
+      `;
+      document.getElementById("modalTitle").textContent = ev.title;
+
+      const tabs = [
+        { id: "INFO", label: manageable ? "📋 Cài đặt & Trạng thái" : "📝 Thông tin & Đăng ký" },
+        { id: "LIST", label: `👥 Danh sách (${confirmed}/${ev.maxSlots}${waitlist ? ` + ${waitlist}` : ""})` },
+        { id: "RESULTS", label: `🏆 Kết quả${photoCount ? ` & Ảnh (${photoCount})` : (ev.results.length ? ` (${ev.results.length})` : "")}` }
+      ];
+
+      document.getElementById("modalTabs").innerHTML = tabs.map(t => `
+        <button class="modal-tab ${state.activeTab === t.id ? "active" : ""}" onclick="switchModalTab('${t.id}')">
+          ${t.label}
+        </button>
+      `).join("");
+
+      const body = document.getElementById("modalBody");
+      if (state.activeTab === "INFO") {
+        body.innerHTML = renderTabInfo(ev, confirmed, waitlist, unit, manageable);
+        populateClassOptions(ev);
+      } else if (state.activeTab === "LIST") {
+        body.innerHTML = renderTabList(ev, confirmed, waitlist, unit, manageable);
+      } else {
+        body.innerHTML = renderTabResults(ev, unit, manageable);
+      }
+    }
+
+    function renderTabInfo(ev, confirmed, waitlist, unit, manageable) {
+      const isFull = confirmed >= ev.maxSlots;
+      let html = `
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:18px;">
+          <p style="margin-bottom:10px; font-size:14px;">${escapeHtml(ev.description)}</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; font-size:13px; color:var(--text-muted);">
+            <div>📅 <strong>Diễn ra:</strong> ${escapeHtml(ev.date)}</div>
+            <div>📍 <strong>Địa điểm:</strong> ${escapeHtml(ev.location)}</div>
+            <div>👩‍🏫 <strong>Người tạo:</strong> ${escapeHtml(ev.teacher)}</div>
+            <div>🎯 <strong>Chỉ tiêu:</strong> ${confirmed}/${ev.maxSlots} ${unit} ${ev.maxPerClass ? `(Tối đa ${ev.maxPerClass} ${unit}/lớp)` : ""}</div>
+          </div>
+        </div>
+      `;
+
+      if (state.role === "TEACHER" && !manageable) {
+        html += `
+          <div class="info-callout" style="background:#f8fafc; border-color:var(--border); color:var(--text-muted);">
+            🔒 <strong>Chế độ Chỉ xem dành cho đồng nghiệp:</strong> Hoạt động này do <strong>${escapeHtml(ev.teacher)}</strong> tạo và trực tiếp quản lý. Thầy/cô có thể xem danh sách công khai và kết quả, nhưng không chỉnh sửa nhầm dữ liệu của đồng nghiệp.
+          </div>
+        `;
+        return html;
+      }
+
+      if (manageable) {
+        html += `
+          <div class="info-callout" style="background:var(--teacher-soft); border-color:#ddd6fe; color:#5b21b6;">
+            <strong>👩‍🏫 Quyền quản lý sự kiện của thầy/cô:</strong> Đổi trạng thái mở/khóa sổ dưới đây, hoặc sang tab <strong>Danh sách</strong> để điểm danh / xuất Excel và tab <strong>Kết quả</strong> để trao giải & đăng ảnh kỷ niệm.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:14px; font-weight:700;">Trạng thái sự kiện:</span>
+            <button class="btn ${ev.status === "OPEN" ? "btn-success" : "btn-outline"}" onclick="changeEventStatus('${ev.id}','OPEN')">🟢 Mở đăng ký</button>
+            <button class="btn ${ev.status === "CLOSED" ? "btn-primary" : "btn-outline"}" onclick="changeEventStatus('${ev.id}','CLOSED')">🟠 Khóa sổ / Điểm danh</button>
+            <button class="btn ${ev.status === "PUBLISHED" ? "btn-teacher" : "btn-outline"}" onclick="switchModalTab('RESULTS')">🏆 Sang mục Công bố kết quả</button>
+          </div>
+        `;
+        return html;
+      }
+
+      if (ev.status !== "OPEN") {
+        html += `
+          <div class="empty-state">
+            <p style="font-weight:700; font-size:15px; margin-bottom:6px;">
+              ${ev.status === "PUBLISHED" ? "🏆 Hoạt động này đã kết thúc và có kết quả chính thức!" : "🔒 Hoạt động này đã đóng cổng đăng ký."}
+            </p>
+            ${ev.status === "PUBLISHED" ? `<button class="btn btn-primary" style="margin-top:8px;" onclick="switchModalTab('RESULTS')">Xem Bảng Vinh Danh & Ảnh Kỷ Niệm</button>` : ""}
+          </div>
+        `;
+        return html;
+      }
+
+      if (isFull && !ev.allowWaitlist) {
+        html += `<div class="empty-state">Sự kiện đã nhận đủ ${ev.maxSlots}/${ev.maxSlots} ${unit} và không mở danh sách dự bị.</div>`;
+        return html;
+      }
+
+      html += `
+        ${isFull ? `
+          <div class="info-callout" style="background:var(--warning-soft); border-color:#fed7aa; color:#9a3412;">
+            ⚠️ Danh sách chính thức đã đủ <strong>${ev.maxSlots}/${ev.maxSlots} ${unit}</strong>. Đơn của em sẽ vào <strong>Danh sách Dự bị (#${waitlist + 1})</strong> và tự động đôn lên ngay khi có bạn rút tên!
+          </div>
+        ` : `
+          <div class="info-callout">
+            ✨ <strong>Điền form tự do – Không cần tài khoản:</strong> Danh sách Lớp được cập nhật tự động theo cấu hình năm học của nhà trường. Nhớ đặt Mã PIN 4 số để tự hủy nếu bận đột xuất nhé!
+          </div>
+        `}
+
+        <form onsubmit="submitStudentRegistration(event, '${ev.id}')" class="form-grid">
+          <div class="field">
+            <label>Chọn Khối *</label>
+            <select id="regGrade" onchange="populateClassOptions()" required>
+              ${ev.targetGrades.map(g => `<option value="${g}">Khối ${g}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Chọn Lớp *</label>
+            <select id="regClass" required></select>
+          </div>
+
+          <div class="field ${ev.type === "INDIVIDUAL" ? "full" : ""}">
+            <label>${ev.type === "TEAM" ? "Họ và tên Đội trưởng *" : "Họ và tên học sinh *"}</label>
+            <input type="text" id="regName" required placeholder="VD: Nguyễn Văn An" />
+          </div>
+
+          ${ev.type === "TEAM" ? `
+            <div class="field">
+              <label>Tên đội thi *</label>
+              <input type="text" id="regTeamName" required placeholder="VD: Tia Chớp 7A2" />
+            </div>
+            <div class="field full">
+              <label>Danh sách thành viên cùng đội *</label>
+              <input type="text" id="regMembers" required placeholder="VD: Văn An, Minh Châu, Quốc Bảo..." />
+            </div>
+          ` : ""}
+
+          <div class="field">
+            <label>SĐT liên hệ (Của em hoặc Phụ huynh) *</label>
+            <input type="tel" id="regPhone" required pattern="[0-9]{9,11}" placeholder="VD: 0912345678" />
+            <small>🔒 Bảo mật: Chỉ thầy/cô tạo hoạt động này nhìn thấy</small>
+          </div>
+
+          <div class="field">
+            <label>Tự đặt Mã PIN 4 chữ số (Để tự hủy đơn) *</label>
+            <input type="password" id="regPin" required pattern="[0-9]{4}" maxlength="4" placeholder="VD: 1234" />
+            <small>Tránh bạn khác bấm hủy nhầm đơn của em</small>
+          </div>
+
+          <div class="field full">
+            <label>Ghi chú gửi thầy/cô (Tùy chọn)</label>
+            <input type="text" id="regNote" placeholder="VD: Tiết mục đăng ký / Ghi chú thêm..." />
+          </div>
+
+          <div class="field full" style="margin-top:4px;">
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
+              ${isFull ? "🕒 Gửi đăng ký vào Danh sách Dự bị" : "✅ Xác nhận Đăng ký Tham gia"}
+            </button>
+          </div>
+        </form>
+      `;
+      return html;
+    }
+
+    function populateClassOptions() {
+      const gradeEl = document.getElementById("regGrade");
+      const classEl = document.getElementById("regClass");
+      if (!gradeEl || !classEl) return;
+      const g = Number(gradeEl.value);
+      const list = state.classes[g] || [];
+      if (list.length === 0) {
+        classEl.innerHTML = `<option value="">Chưa cấu hình lớp cho Khối ${g}</option>`;
+      } else {
+        classEl.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">Lớp ${escapeHtml(c)}</option>`).join("");
+      }
+    }
+
+    function submitStudentRegistration(e, eventId) {
+      e.preventDefault();
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || ev.status !== "OPEN") return;
+
+      const grade = Number(document.getElementById("regGrade").value);
+      const className = document.getElementById("regClass").value;
+      if (!className) {
+        showToast("Khối này chưa có lớp học nào được cấu hình!", "error");
+        return;
+      }
+      const rawName = document.getElementById("regName").value;
+      const cleanName = formatProperName(rawName);
+      const norm = normalizeName(rawName);
+      const phone = document.getElementById("regPhone").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+      const note = document.getElementById("regNote").value.trim();
+      const teamName = ev.type === "TEAM" ? document.getElementById("regTeamName").value.trim() : "";
+      const members = ev.type === "TEAM" ? document.getElementById("regMembers").value.trim() : "";
+
+      const dup = ev.registrations.find(r => normalizeName(r.name) === norm && r.className === className);
+      if (dup) {
+        showToast(`Bạn ${cleanName} (${className}) đã có tên trong danh sách sự kiện này rồi!`, "error");
+        return;
+      }
+
+      const confirmedAll = ev.registrations.filter(r => r.status === "CONFIRMED");
+      const confirmedInClass = confirmedAll.filter(r => r.className === className).length;
+
+      let assignedStatus = "CONFIRMED";
+      if (ev.maxPerClass && confirmedInClass >= ev.maxPerClass) {
+        if (ev.allowWaitlist) {
+          assignedStatus = "WAITLIST";
+        } else {
+          showToast(`Lớp ${className} đã đủ tối đa ${ev.maxPerClass} đại diện!`, "error");
+          return;
+        }
+      } else if (confirmedAll.length >= ev.maxSlots) {
+        if (ev.allowWaitlist) {
+          assignedStatus = "WAITLIST";
+        } else {
+          showToast("Sự kiện đã đủ số lượng đăng ký!", "error");
+          return;
+        }
+      }
+
+      ev.registrations.push({
+        id: "r-" + Date.now(),
+        name: cleanName,
+        teamName,
+        members,
+        grade,
+        className,
+        phone,
+        pin,
+        status: assignedStatus,
+        attended: false,
+        note
+      });
+
+      saveState();
+      renderApp();
+      state.activeTab = "LIST";
+      renderModalContent();
+
+      if (assignedStatus === "CONFIRMED") {
+        showToast(`🎉 Đăng ký thành công cho ${cleanName} (${className})! Nhớ mã PIN [${pin}] nếu cần hủy.`, "success");
+      } else {
+        showToast(`🕒 Đã xếp ${cleanName} (${className}) vào Danh sách Dự bị!`, "success");
+      }
+    }
+
+    function renderTabList(ev, confirmed, waitlist, unit, manageable) {
+      const classesInEvent = [...new Set(ev.registrations.map(r => r.className))].sort();
+
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:13px; font-weight:700;">Lọc theo lớp:</label>
+            <select id="listClassFilter" onchange="filterRegistrationRows()">
+              <option value="ALL">Tất cả các lớp (${ev.registrations.length})</option>
+              ${classesInEvent.map(c => `<option value="${escapeHtml(c)}">Lớp ${escapeHtml(c)}</option>`).join("")}
+            </select>
+          </div>
+          ${manageable ? `
+            <button class="btn btn-outline" style="font-size:13px; padding:7px 12px;" onclick="exportCSV('${ev.id}')">
+              📥 Xuất danh sách Excel (.csv)
+            </button>
+          ` : `
+            <span style="font-size:12px; color:var(--text-muted);">
+              ${state.role === "TEACHER" ? `🔒 Chỉ ${escapeHtml(ev.teacher)} và Super Admin mới xem được SĐT & Điểm danh` : `💡 Đơn mẫu có mã PIN hủy là <strong>1234</strong>`}
+            </span>
+          `}
+        </div>
+      `;
+
+      if (ev.registrations.length === 0) {
+        html += `<div class="empty-state">Chưa có học sinh nào đăng ký hoạt động này.</div>`;
+        return html;
+      }
+
+      let waitIdx = 0;
+      html += `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>${ev.type === "TEAM" ? "Tên đội & Đội trưởng" : "Học sinh"}</th>
+                <th>Lớp</th>
+                ${manageable ? `<th>SĐT Liên hệ</th>` : ""}
+                <th>Trạng thái</th>
+                ${manageable ? `<th>Điểm danh</th>` : ""}
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="regTableBody">
+              ${ev.registrations.map((r, i) => {
+                if (r.status === "WAITLIST") waitIdx++;
+                return `
+                  <tr data-class="${escapeHtml(r.className)}">
+                    <td>${i + 1}</td>
+                    <td>
+                      <div style="font-weight:700;">${escapeHtml(ev.type === "TEAM" && r.teamName ? r.teamName : r.name)}</div>
+                      ${ev.type === "TEAM" ? `<div style="font-size:12px; color:var(--text-muted);">Đội trưởng: ${escapeHtml(r.name)} (${escapeHtml(r.members)})</div>` : ""}
+                      ${r.note ? `<div style="font-size:12px; color:#2563eb;">💬 ${escapeHtml(r.note)}</div>` : ""}
+                    </td>
+                    <td><strong>${escapeHtml(r.className)}</strong></td>
+                    ${manageable ? `<td><a href="tel:${escapeHtml(r.phone)}" style="color:var(--primary); text-decoration:none; font-weight:600;">${escapeHtml(r.phone)}</a></td>` : ""}
+                    <td>
+                      ${r.status === "CONFIRMED"
+                        ? `<span class="badge status-OPEN">Chính thức</span>`
+                        : `<span class="badge status-CLOSED">Dự bị #${waitIdx}</span>`}
+                    </td>
+                    ${manageable ? `
+                      <td>
+                        ${r.status === "CONFIRMED" ? `
+                          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-weight:600; color:${r.attended ? "var(--success)" : "var(--text-muted)"};">
+                            <input type="checkbox" ${r.attended ? "checked" : ""} onchange="toggleAttendance('${ev.id}','${r.id}')" />
+                            ${r.attended ? "Có mặt" : "Chưa"}
+                          </label>
+                        ` : "-"}
+                      </td>
+                    ` : ""}
+                    <td>
+                      ${manageable
+                        ? `<button class="btn btn-danger-soft" onclick="removeRegistration('${ev.id}','${r.id}', true)">Xóa đơn</button>`
+                        : (state.role === "STUDENT" && ev.status === "OPEN"
+                            ? `<div id="pinBox-${r.id}">
+                                 <button class="btn btn-danger-soft" onclick="showPinConfirm('${ev.id}','${r.id}')">Hủy đơn (PIN)</button>
+                               </div>`
+                            : `<span style="color:var(--text-muted); font-size:12px;">-</span>`)
+                      }
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return html;
+    }
+
+    function filterRegistrationRows() {
+      const val = document.getElementById("listClassFilter").value;
+      document.querySelectorAll("#regTableBody tr").forEach(tr => {
+        tr.style.display = (val === "ALL" || tr.dataset.class === val) ? "" : "none";
+      });
+    }
+
+    function toggleAttendance(eventId, regId) {
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      const reg = ev.registrations.find(r => r.id === regId);
+      if (!reg) return;
+      reg.attended = !reg.attended;
+      saveState();
+      renderModalContent();
+    }
+
+    function showPinConfirm(eventId, regId) {
+      const box = document.getElementById("pinBox-" + regId);
+      if (!box) return;
+      box.innerHTML = `
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="password" id="pinInput-${regId}" maxlength="4" placeholder="PIN (1234)" style="width:88px; padding:4px 7px; font-size:12px;" />
+          <button class="btn btn-danger-soft" onclick="removeRegistration('${eventId}','${regId}', false)">OK</button>
+        </div>
+      `;
+      const inp = document.getElementById("pinInput-" + regId);
+      if (inp) inp.focus();
+    }
+
+    function removeRegistration(eventId, regId, isAdminBypass) {
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev) return;
+      if (isAdminBypass && !canManageEvent(ev)) return;
+      const idx = ev.registrations.findIndex(r => r.id === regId);
+      if (idx === -1) return;
+      const target = ev.registrations[idx];
+
+      if (!isAdminBypass) {
+        const inp = document.getElementById("pinInput-" + regId);
+        const enteredPin = inp ? inp.value : "";
+        if (enteredPin.trim() !== target.pin) {
+          showToast("Mã PIN không chính xác! (Gợi ý đơn mẫu: 1234)", "error");
+          return;
+        }
+      }
+
+      const wasConfirmed = target.status === "CONFIRMED";
+      ev.registrations.splice(idx, 1);
+
+      let promotedName = null;
+      if (wasConfirmed) {
+        const confirmedNow = ev.registrations.filter(r => r.status === "CONFIRMED");
+        if (confirmedNow.length < ev.maxSlots) {
+          const nextCandidate = ev.registrations.find(r => {
+            if (r.status !== "WAITLIST") return false;
+            if (!ev.maxPerClass) return true;
+            const clsCount = confirmedNow.filter(c => c.className === r.className).length;
+            return clsCount < ev.maxPerClass;
+          });
+          if (nextCandidate) {
+            nextCandidate.status = "CONFIRMED";
+            promotedName = `${nextCandidate.name} (${nextCandidate.className})`;
+          }
+        }
+      }
+
+      saveState();
+      renderApp();
+      renderModalContent();
+
+      if (promotedName) {
+        showToast(`Đã hủy đơn của ${target.name} & tự động đôn ${promotedName} lên Chính thức!`, "success");
+      } else {
+        showToast(`Đã xóa đăng ký của ${target.name} (${target.className}).`, "success");
+      }
+    }
+
+    function exportCSV(eventId) {
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      const headers = ["STT", "Họ và tên", "Tên đội", "Khối", "Lớp", "SĐT Liên hệ", "Trạng thái", "Điểm danh", "Ghi chú"];
+      const rows = ev.registrations.map((r, i) => [
+        i + 1, r.name, r.teamName || "", r.grade, r.className, "'" + r.phone,
+        r.status === "CONFIRMED" ? "Chính thức" : "Dự bị",
+        r.attended ? "Có mặt" : "Chưa", r.note || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `danh-sach-${ev.id}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất file Excel (.csv) thành công!", "success");
+    }
+
+    function renderTabResults(ev, unit, manageable) {
+      const { confirmed, attended } = getCounts(ev);
+      const photos = ev.photos || [];
+      let html = "";
+
+      if (ev.results.length > 0 || photos.length > 0 || ev.resultSummary) {
+        html += `<div style="margin-bottom:20px;">`;
+
+        if (ev.results.length > 0) {
+          html += `
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:12px;">🏆 Bảng Vàng Vinh Danh Kết Quả</h3>
+            <div class="podium-grid">
+              ${ev.results.slice().sort((a,b) => a.rank - b.rank).map((res, idx) => `
+                <div class="award-card award-rank-${res.rank <= 3 ? res.rank : 4}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-weight:800; font-size:14px; color:#b45309;">${escapeHtml(res.title)}</span>
+                    ${manageable ? `<button class="btn btn-danger-soft" style="padding:2px 7px;" onclick="deleteAward('${ev.id}', ${idx})">✕</button>` : ""}
+                  </div>
+                  <div style="font-size:16px; font-weight:800; color:var(--text);">${escapeHtml(res.winner)}</div>
+                  <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:2px;">Lớp ${escapeHtml(res.className)} ${res.metric ? `· ${escapeHtml(res.metric)}` : ""}</div>
+                  ${res.note ? `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">"${escapeHtml(res.note)}"</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        if (ev.resultSummary) {
+          html += `
+            <div class="info-callout" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
+              <strong>💌 Nhận xét tổng kết từ ${escapeHtml(ev.teacher)}:</strong><br/>
+              ${escapeHtml(ev.resultSummary)}
+            </div>
+          `;
+        }
+
+        // Album ảnh kỷ niệm (Chỉ hiện nếu có ảnh -> Không bắt buộc)
+        if (photos.length > 0) {
+          html += `
+            <div style="margin-top:16px; margin-bottom:14px;">
+              <h4 style="font-size:15px; font-weight:800; margin-bottom:6px;">📸 Khoảnh Khắc Kỷ Niệm Hoạt Động (${photos.length} ảnh)</h4>
+              <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Bấm vào ảnh bất kỳ để xem kích thước lớn</p>
+              <div class="photo-grid">
+                ${photos.map(p => `
+                  <div class="photo-card" onclick="openLightbox('${ev.id}','${p.id}')">
+                    ${manageable ? `<button class="photo-del-btn" title="Xóa ảnh này" onclick="event.stopPropagation(); deletePhoto('${ev.id}','${p.id}')">✕</button>` : ""}
+                    <img src="${p.url}" alt="${escapeHtml(p.caption || 'Ảnh kỷ niệm')}" />
+                    ${p.caption ? `<div class="photo-caption">${escapeHtml(p.caption)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div style="font-size:13px; color:var(--text-muted); margin-top:8px;">
+            📊 Thống kê tham gia: <strong>${confirmed} ${unit}</strong> đăng ký chính thức ${attended > 0 ? `· <strong>${attended} ${unit}</strong> đã điểm danh có mặt` : ""}.
+          </div>
+        </div>`;
+      } else if (!manageable) {
+        html += `
+          <div class="empty-state">
+            ⏳ Hoạt động này hiện chưa công bố kết quả. Các em nhớ quay lại xem bảng vinh danh sau khi sự kiện diễn ra nhé!
+          </div>
+        `;
+      }
+
+      // Khung nhập kết quả & tải ảnh kỷ niệm tùy chọn (Chỉ hiện cho Giáo viên sở hữu sự kiện hoặc Super Admin)
+      if (manageable) {
+        const confirmedList = ev.registrations.filter(r => r.status === "CONFIRMED");
+        html += `
+          <div style="border-top:1px solid var(--border); padding-top:18px; margin-top:14px; display:flex; flex-direction:column; gap:16px;">
+            <h4 style="font-size:16px; font-weight:800; color:var(--teacher);">
+              👩‍🏫 Quản lý Giải thưởng & Hình ảnh Kỷ niệm (${escapeHtml(ev.teacher)})
+            </h4>
+
+            <!-- 1. Thêm giải thưởng -->
+            <form onsubmit="addAwardResult(event, '${ev.id}')" class="form-grid" style="background:var(--teacher-soft); padding:16px; border-radius:14px; border:1px solid #ddd6fe;">
+              <div class="field">
+                <label>Chọn nhanh từ danh sách tham gia</label>
+                <select id="resPickReg" onchange="prefillWinnerFromReg('${ev.id}')">
+                  <option value="">-- Chọn học sinh / đội hoặc tự gõ dưới --</option>
+                  ${confirmedList.map(r => `<option value="${r.id}">${escapeHtml(ev.type === "TEAM" && r.teamName ? r.teamName : r.name)} (${r.className})</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>Hạng giải thưởng *</label>
+                <select id="resRank">
+                  <option value="1">Giải Nhất 🥇</option>
+                  <option value="2">Giải Nhì 🥈</option>
+                  <option value="3">Giải Ba 🥉</option>
+                  <option value="4">Giải Phong trào / Ấn tượng 🎖️</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tên cá nhân / đội đạt giải *</label>
+                <input type="text" id="resWinner" required placeholder="VD: Nguyễn Minh Khôi" />
+              </div>
+              <div class="field">
+                <label>Lớp *</label>
+                <input type="text" id="resClass" required placeholder="VD: 7A2" />
+              </div>
+              <div class="field">
+                <label>Thành tích / Điểm số / Tỉ số</label>
+                <input type="text" id="resMetric" placeholder="VD: 9.5 điểm / Thắng 5/5 ván" />
+              </div>
+              <div class="field">
+                <label>Nhận xét ngắn</label>
+                <input type="text" id="resNote" placeholder="VD: Thi đấu bình tĩnh, sáng tạo" />
+              </div>
+              <div class="field full">
+                <button type="submit" class="btn btn-teacher">➕ Thêm vào Bảng Vinh Danh</button>
+              </div>
+            </form>
+
+            <!-- 2. Thêm ảnh kỷ niệm (Không bắt buộc) -->
+            <div style="background:var(--surface-alt); padding:16px; border-radius:14px; border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                  <div style="font-size:14px; font-weight:800;">📷 Ảnh kỷ niệm hoạt động <span style="font-weight:500; color:var(--text-muted);">(Không bắt buộc)</span></div>
+                  <div style="font-size:12px; color:var(--text-muted);">Nếu không tải ảnh, phần album sẽ tự động ẩn gọn ngoài trang học sinh.</div>
+                </div>
+                <button type="button" class="btn btn-outline" style="font-size:12px; padding:6px 11px;" onclick="addSamplePhoto('${ev.id}')">
+                  ✨ Chèn thử 1 ảnh mẫu
+                </button>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Chú thích ảnh (Tùy chọn)</label>
+                  <input type="text" id="photoCaptionInput" placeholder="VD: Trao phần thưởng cho các đội đạt giải..." />
+                </div>
+                <div class="field">
+                  <label>Chọn file ảnh từ máy tính / điện thoại</label>
+                  <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event, '${ev.id}')" style="padding:5px;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Tổng kết & Công bố -->
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label style="font-size:13px; font-weight:700;">Lời nhắn tổng kết chung của thầy/cô:</label>
+              <textarea id="resSummaryInput" rows="2" placeholder="Nhập lời khen ngợi chung hoặc lịch phát thưởng...">${escapeHtml(ev.resultSummary || "")}</textarea>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-success" onclick="publishEventResults('${ev.id}')">
+                  🏆 Lưu tổng kết & Chính thức Công bố Kết quả
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function handlePhotoUpload(e, eventId) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const capInput = document.getElementById("photoCaptionInput");
+      const caption = capInput ? capInput.value.trim() : "";
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          // Nén nhẹ qua canvas để lưu mượt trong trình duyệt
+          const img = new Image();
+          img.onload = function() {
+            const maxW = 840;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            ev.photos = ev.photos || [];
+            ev.photos.push({
+              id: "p-" + Date.now() + Math.random().toString(36).slice(2, 5),
+              url: dataUrl,
+              caption: caption || file.name.replace(/\.[^.]+$/, "")
+            });
+            saveState();
+            renderApp();
+            renderModalContent();
+            showToast("📸 Đã tải ảnh kỷ niệm lên thành công!", "success");
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addSamplePhoto(eventId) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      const capInput = document.getElementById("photoCaptionInput");
+      const cap = (capInput && capInput.value.trim()) || `Khoảnh khắc sôi nổi tại "${ev.title}"`;
+      ev.photos = ev.photos || [];
+      ev.photos.push({
+        id: "p-" + Date.now(),
+        url: makeMemorySvg("#0284c7", "#10b981", "📸🌟", "Khoảnh Khắc Đáng Nhớ", ev.title),
+        caption: cap
+      });
+      saveState();
+      renderApp();
+      renderModalContent();
+      showToast("📸 Đã thêm ảnh kỷ niệm mẫu!", "success");
+    }
+
+    function deletePhoto(eventId, photoId) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      ev.photos = (ev.photos || []).filter(p => p.id !== photoId);
+      saveState();
+      renderApp();
+      renderModalContent();
+      showToast("Đã xóa ảnh khỏi album sự kiện.");
+    }
+
+    function openLightbox(eventId, photoId) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev) return;
+      const p = (ev.photos || []).find(x => x.id === photoId);
+      if (!p) return;
+      document.getElementById("lightboxImg").src = p.url;
+      document.getElementById("lightboxCap").textContent = p.caption || "";
+      document.getElementById("lightboxModal").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.remove("open");
+    }
+
+    function prefillWinnerFromReg(eventId) {
+      const ev = state.events.find(e => e.id === eventId);
+      const regId = document.getElementById("resPickReg").value;
+      if (!ev || !regId) return;
+      const r = ev.registrations.find(x => x.id === regId);
+      if (!r) return;
+      document.getElementById("resWinner").value = (ev.type === "TEAM" && r.teamName) ? r.teamName : r.name;
+      document.getElementById("resClass").value = r.className;
+    }
+
+    function addAwardResult(e, eventId) {
+      e.preventDefault();
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      const rankSelect = document.getElementById("resRank");
+      const rank = Number(rankSelect.value);
+      const title = rankSelect.options[rankSelect.selectedIndex].text;
+      const winner = document.getElementById("resWinner").value.trim();
+      const className = document.getElementById("resClass").value.trim().toUpperCase();
+      const metric = document.getElementById("resMetric").value.trim();
+      const note = document.getElementById("resNote").value.trim();
+
+      ev.results.push({ rank, title, winner, className, metric, note });
+      saveState();
+      renderApp();
+      renderModalContent();
+      showToast(`Đã thêm [${title}] cho ${winner} (${className})!`, "success");
+    }
+
+    function deleteAward(eventId, idx) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      ev.results.splice(idx, 1);
+      saveState();
+      renderApp();
+      renderModalContent();
+    }
+
+    function publishEventResults(eventId) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      ev.resultSummary = document.getElementById("resSummaryInput").value.trim();
+      ev.status = "PUBLISHED";
+      saveState();
+      renderApp();
+      renderModalContent();
+      showToast("🎉 Đã công bố kết quả chính thức lên cổng trường!", "success");
+    }
+
+    function changeEventStatus(eventId, newStatus) {
+      const ev = state.events.find(x => x.id === eventId);
+      if (!ev || !canManageEvent(ev)) return;
+      ev.status = newStatus;
+      saveState();
+      renderApp();
+      renderModalContent();
+      showToast(`Đã chuyển trạng thái sang: ${STATUS_META[newStatus].label}`, "success");
+    }
+
+    // --- Cấu hình Danh sách Lớp học toàn trường ---
+    function openClassConfigModal() {
+      document.getElementById("classConfigModal").classList.add("open");
+      renderClassConfigBody();
+    }
+
+    function closeClassConfigModal() {
+      document.getElementById("classConfigModal").classList.remove("open");
+    }
+
+    function renderClassConfigBody() {
+      const t = getCurrentTeacher();
+      const isSuper = t.role === "SUPER_ADMIN";
+      const body = document.getElementById("classConfigBody");
+
+      let html = `
+        ${!isSuper ? `
+          <div class="info-callout" style="background:var(--warning-soft); border-color:#fed7aa; color:#9a3412;">
+            💡 <strong>Lưu ý phân quyền thực tế:</strong> Quyền thêm/xóa lớp toàn trường dành cho <strong>Super Admin (Cô Thanh Thảo - Tổng phụ trách)</strong>. Hãy chọn tài khoản <em>"⭐ Cô Thanh Thảo"</em> trên thanh tím phía trên để mở khóa chỉnh sửa dưới đây!
+          </div>
+        ` : `
+          <div class="info-callout" style="background:var(--teacher-soft); border-color:#ddd6fe; color:#5b21b6;">
+            ⭐ <strong>Quyền Super Admin (${escapeHtml(t.name)}):</strong> Thêm lớp mới (VD: <code>6A6</code>, <code>9A5</code>) hoặc xóa lớp ở từng khối. Mọi form đăng ký sẽ tự động cập nhật theo danh sách này.
+          </div>
+        `}
+        <div class="grade-config-grid">
+          ${[6, 7, 8, 9].map(g => {
+            const arr = state.classes[g] || [];
+            return `
+              <div class="grade-col">
+                <div style="font-weight:800; font-size:15px; display:flex; justify-content:space-between;">
+                  <span>Khối ${g}</span>
+                  <span style="font-size:12px; color:var(--text-muted);">${arr.length} lớp</span>
+                </div>
+                <div class="class-chips">
+                  ${arr.map(cls => `
+                    <span class="class-chip">
+                      ${escapeHtml(cls)}
+                      ${isSuper ? `<button title="Xóa lớp ${escapeHtml(cls)}" onclick="removeSchoolClass(${g}, '${escapeHtml(cls)}')">✕</button>` : ""}
+                    </span>
+                  `).join("")}
+                </div>
+                ${isSuper ? `
+                  <form onsubmit="addSchoolClass(event, ${g})" style="display:flex; gap:6px; margin-top:auto; padding-top:6px;">
+                    <input type="text" id="newCls-${g}" placeholder="VD: ${g}A${arr.length + 1}" required style="padding:6px 9px; font-size:12px; width:100%;" />
+                    <button type="submit" class="btn btn-teacher" style="padding:6px 10px; font-size:12px;">+ Thêm</button>
+                  </form>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      body.innerHTML = html;
+    }
+
+    function addSchoolClass(e, grade) {
+      e.preventDefault();
+      if (getCurrentTeacher().role !== "SUPER_ADMIN") return;
+      const inp = document.getElementById("newCls-" + grade);
+      const val = inp.value.trim().toUpperCase().replace(/\s+/g, "");
+      if (!val) return;
+
+      const allExisting = Object.values(state.classes).flat();
+      if (allExisting.includes(val)) {
+        showToast(`Lớp ${val} đã tồn tại trong danh sách trường!`, "error");
+        return;
+      }
+
+      state.classes[grade] = state.classes[grade] || [];
+      state.classes[grade].push(val);
+      state.classes[grade].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      saveState();
+      renderClassConfigBody();
+      renderApp();
+      showToast(`✅ Đã thêm lớp ${val} vào Khối ${grade}!`, "success");
+    }
+
+    function removeSchoolClass(grade, clsName) {
+      if (getCurrentTeacher().role !== "SUPER_ADMIN") return;
+      state.classes[grade] = (state.classes[grade] || []).filter(c => c !== clsName);
+      saveState();
+      renderClassConfigBody();
+      renderApp();
+      showToast(`Đã xóa lớp ${clsName} khỏi cấu hình Khối ${grade}.`);
+    }
+
+    // --- Tạo Sự Kiện Mới (Gắn quyền sở hữu cho Giáo viên đang đăng nhập) ---
+    function openCreateEventModal() {
+      const t = getCurrentTeacher();
+      document.getElementById("createModalOwnerSub").textContent = `Người tạo & trực tiếp quản lý: ${t.name} (${t.dept})`;
+      document.getElementById("createModal").classList.add("open");
+    }
+
+    function closeCreateEventModal() {
+      document.getElementById("createModal").classList.remove("open");
+    }
+
+    function submitCreateEvent(e) {
+      e.preventDefault();
+      const t = getCurrentTeacher();
+      const grades = [...document.querySelectorAll("input[name='ceGrade']:checked")].map(cb => Number(cb.value));
+      if (grades.length === 0) {
+        showToast("Vui lòng chọn ít nhất 1 Khối lớp được tham gia!", "error");
+        return;
+      }
+      const maxPerClassVal = document.getElementById("ceMaxPerClass").value;
+      const newEv = {
+        id: "ev-" + Date.now(),
+        ownerId: t.id,
+        teacher: `${t.name} (${t.dept})`,
+        title: document.getElementById("ceTitle").value.trim(),
+        category: document.getElementById("ceCategory").value,
+        date: document.getElementById("ceDate").value.trim(),
+        location: document.getElementById("ceLocation").value.trim(),
+        type: document.getElementById("ceType").value,
+        targetGrades: grades,
+        maxSlots: Number(document.getElementById("ceMaxSlots").value),
+        maxPerClass: maxPerClassVal ? Number(maxPerClassVal) : null,
+        allowWaitlist: document.getElementById("ceWaitlist").checked,
+        status: "OPEN",
+        description: document.getElementById("ceDesc").value.trim(),
+        registrations: [],
+        results: [],
+        resultSummary: "",
+        photos: []
+      };
+
+      state.events.unshift(newEv);
+      saveState();
+      closeCreateEventModal();
+      document.getElementById("createEventForm").reset();
+      renderApp();
+      showToast(`🚀 ${t.name} đã tạo và mở đăng ký "${newEv.title}"!`, "success");
+    }
+
+    function showToast(msg, type = "") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    // Init
+    loadState();
+    renderApp();
+  </script>
+</body>
+</html>
