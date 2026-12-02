@@ -111,14 +111,14 @@ service cloud.firestore {
     // 6. Thông tin SĐT liên hệ riêng tư (CHỈ Giáo viên tạo sự kiện & Super Admin đọc được)
     match /registration_contacts/{regId} {
       allow create: if request.resource.data.keys().hasOnly(['eventId', 'ownerId', 'contactPhone', 'createdAt']);
-      allow read, delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
-      allow update: if false;
+      allow read, update, delete: if isSuperAdmin() || (isApprovedTeacher() && resource.data.ownerId == request.auth.uid);
     }
 
     // 7. Khóa xác thực PIN 4 số (Không ai được đọc/liệt kê từ client, chỉ dùng để Rule Engine đối chiếu exists())
     match /registration_pins/{pinDocId} {
       allow create: if request.resource.data.keys().hasOnly(['regId', 'createdAt']);
-      allow read, update, delete: if false;
+      allow update, delete: if isSuperAdmin();
+      allow read: if false;
     }
 
     // 8. Album ảnh kỷ niệm hoạt động (Tùy chọn)

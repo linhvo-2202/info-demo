@@ -3,23 +3,39 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, School, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  Megaphone,
+  ShieldCheck,
+  Sparkles,
+  UserCheck
+} from "lucide-react";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import {
   subscribeAuthTeacher,
   subscribeSchoolSettings
 } from "@/lib/data-service";
-import { DEFAULT_SCHOOL_NAME } from "@/lib/seed-data";
+import { DEFAULT_PORTAL_NAME, DEFAULT_SCHOOL_NAME } from "@/lib/seed-data";
 import type { TeacherProfile } from "@/types/models";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const [portalName, setPortalName] = useState(DEFAULT_PORTAL_NAME);
   const [schoolName, setSchoolName] = useState(DEFAULT_SCHOOL_NAME);
   const [teacher, setTeacher] = useState<TeacherProfile | null>(null);
 
   useEffect(() => {
     const unsubSchool = subscribeSchoolSettings((s) => {
-      if (s?.schoolName) setSchoolName(s.schoolName);
+      const nextPortal = s?.portalName || DEFAULT_PORTAL_NAME;
+      const nextSchool =
+        typeof s?.schoolName === "string" ? s.schoolName : DEFAULT_SCHOOL_NAME;
+      setPortalName(nextPortal);
+      setSchoolName(nextSchool);
+      if (typeof document !== "undefined") {
+        document.title = nextSchool
+          ? `${nextPortal} - ${nextSchool}`
+          : nextPortal;
+      }
     });
     const unsubAuth = subscribeAuthTeacher((t) => {
       setTeacher(t);
@@ -37,14 +53,15 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm transition group-hover:scale-105">
-            <School className="h-5 w-5" />
+            <Megaphone className="h-5 w-5" />
           </div>
           <div>
             <div className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-              Cổng Hoạt Động · {schoolName}
+              {portalName}
+              {schoolName ? ` · ${schoolName}` : ""}
             </div>
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span>Ngoại khóa Khối 6 – 9</span>
+              <span>Hoạt động Học sinh Khối 6 – 9</span>
               <span>·</span>
               {isFirebaseConfigured ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
@@ -61,8 +78,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Chỉ hiện nút Quản trị khi Thầy/Cô ĐÃ ĐĂNG NHẬP sẵn trên trình duyệt này.
-            Học sinh / Phụ huynh vào web sẽ không nhìn thấy nút Cổng Thầy Cô. */}
+        {/* Chỉ hiện nút Quản trị khi Thầy/Cô ĐÃ ĐĂNG NHẬP sẵn trên trình duyệt này */}
         <nav className="flex items-center gap-2">
           {teacher ? (
             <>

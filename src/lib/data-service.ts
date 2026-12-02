@@ -147,10 +147,20 @@ export function subscribeSchoolSettings(
   return onSnapshot(
     ref,
     (snap) => {
+      const defaults = getDefaultSchoolSettings();
       if (snap.exists()) {
-        callback(snap.data() as SchoolSettings);
+        const raw = snap.data() as Partial<SchoolSettings>;
+        callback({
+          ...defaults,
+          ...raw,
+          portalName: raw.portalName || defaults.portalName,
+          schoolName:
+            typeof raw.schoolName === "string"
+              ? raw.schoolName
+              : defaults.schoolName
+        });
       } else {
-        callback(getDefaultSchoolSettings());
+        callback(defaults);
       }
     },
     () => {
@@ -1308,7 +1318,24 @@ export async function seedSampleEvents(
   }
 
   const seeded = buildSeedDataset(currentTeacher);
+  const schoolRef = doc(db, "settings", "school");
+  const schoolSnap = await getDoc(schoolRef);
+  const defaults = getDefaultSchoolSettings();
+
   const batch = writeBatch(db);
+
+  if (!schoolSnap.exists()) {
+    batch.set(schoolRef, defaults);
+  } else {
+    const existing = schoolSnap.data() as Partial<SchoolSettings>;
+    if (!existing.portalName) {
+      batch.set(
+        schoolRef,
+        { ...defaults, ...existing, portalName: defaults.portalName },
+        { merge: true }
+      );
+    }
+  }
 
   for (const ev of seeded.events) {
     batch.set(doc(db, "events", ev.id), ev);

@@ -5,7 +5,8 @@ export type RegistrationStatus = "CONFIRMED" | "WAITLIST" | "CANCELLED";
 export type TeacherRole = "TEACHER" | "SUPER_ADMIN";
 
 export interface SchoolSettings {
-  schoolName: string;
+  portalName: string; // VD: "Tiếng nói giờ ra chơi"
+  schoolName: string; // VD: "Trường THCS Nguyễn Du"
   autoApproveTeachers: boolean;
   grades: Record<string, string[]>; // { "6": ["6A1", ...], "7": [...], "8": [...], "9": [...] }
   updatedAt: number;

@@ -114,10 +114,11 @@ export default function HomePage() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm">
-              ✨ Cổng phong trào học sinh THCS (Khối 6 – 9)
+              ✨ {settings.portalName || "Tiếng nói giờ ra chơi"}
+              {settings.schoolName ? ` · ${settings.schoolName}` : ""}
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Sôi nổi hoạt động – Tự tin tỏa sáng!
+              Sôi nổi giờ ra chơi – Tự tin tỏa sáng!
             </h1>
             <p className="text-sm text-blue-100 sm:text-base">
               Chọn hoạt động yêu thích, điền form đăng ký tự do chỉ trong 30
